@@ -1,0 +1,221 @@
+{
+ "design": "lcdfill_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10M2 (ZV-E10 II), firmware 1.02",
+ "title": "ZV-E10 II 1.02: rear screen (3:2 panel) shows the open-gate live view at 3:2 with the focus frames (the A7 IV's lcdfill_v2: the fit word and the two frame widgets' 16:9 entries)",
+ "kind": "ram_words",
+ "artifact": "cpapp-b.bin 1.02 (ZV-E10M2), its loaded image in coprocessor RAM: the words are in the file, the change is made in RAM only",
+ "artifact_sha256": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c",
+ "generated_by": "build/build_lcd_zve10m2.py",
+ "checked_in_the_image": {
+  "layout_calls": [
+   "0x1e03fc",
+   "0x68c2d6",
+   "0x6a1488",
+   "0x1e0624",
+   "0x1e0738"
+  ],
+  "calculator_vs_fx30": [
+   {
+    "insn": 3,
+    "zve10m2": "ldr.w sb, [r7, #0x14]",
+    "fx30": "ldr.w sb, [r7, #0x10]"
+   },
+   {
+    "insn": 7,
+    "zve10m2": "ldr.w r1, [r0, #0x798]",
+    "fx30": "ldr.w r1, [r0, #0x758]"
+   },
+   {
+    "insn": 11,
+    "zve10m2": "ldr.w r8, [r7, #0x10]",
+    "fx30": "ldr.w r8, [r7, #0xc]"
+   },
+   {
+    "insn": 38,
+    "zve10m2": "mov.w sl, #0x4b",
+    "fx30": "mov.w sl, #0xe1"
+   },
+   {
+    "insn": 39,
+    "zve10m2": "mov.w r5, #0x100",
+    "fx30": "mov.w r5, #0x2c0"
+   },
+   {
+    "insn": 54,
+    "zve10m2": "mov.w sl, #5",
+    "fx30": "mov.w sl, #0xf"
+   },
+   {
+    "insn": 55,
+    "zve10m2": "movs r5, #0x10",
+    "fx30": "movs r5, #0x2c"
+   },
+   {
+    "insn": 56,
+    "zve10m2": "ldr r0, [r7, #0x18]",
+    "fx30": "ldr r0, [r7, #0x14]"
+   },
+   {
+    "insn": 61,
+    "zve10m2": "ldr.w r1, [r0, #0x6c8]",
+    "fx30": "ldr.w r1, [r0, #0x698]"
+   }
+  ],
+  "no_desqueeze_setting": "appFw.so 1.02: no PRM_setting_de_squeeze_disp; the texts 0x21c60df/e4/e5 are in no word of the file",
+  "panel_code_by_type": {
+   "1": 2,
+   "2": 0,
+   "3": 1
+  },
+  "frame_tables": {
+   "cpActAfWindow": {
+    "table": "0xe37618",
+    "check": "0x128530",
+    "formed_at": "0x128644",
+    "a7c2_table": "0xec4310"
+   },
+   "cpActTrackingFrame": {
+    "table": "0xe37690",
+    "check": "0x129468",
+    "formed_at": "0x1295ca",
+    "a7c2_table": "0xec4400"
+   }
+  }
+ },
+ "ported_from": {
+  "design": "lcdfill_v2",
+  "build": "a7iv_602",
+  "note": "works on an A7 IV (F791, F969); the same five words as the A6700's lcdfill_a6700_v2 and the ZV-E1's lcdfill_zv_v2 (two tables), at the A7C II's five-column table layout"
+ },
+ "summary": {
+  "sites": 5,
+  "bytes": 20,
+  "guards": 13,
+  "panel": "rear LCD, 3:2 (720 x 480, panel code 1 from type byte 3); no viewfinder",
+  "picture": "16:9 live view (aspect code 2) holding the whole taller sensor area",
+  "fit_stock": "letterbox (3)",
+  "fit_new": "fill (0)",
+  "frame_rectangle_stock": [
+   0,
+   38,
+   640,
+   404
+  ],
+  "frame_rectangle_new": [
+   0,
+   0,
+   640,
+   480
+  ],
+  "desqueeze": "none: the ZV-E10 II has no De-Squeeze Display setting (the calculator 0x1e0624 is never selected from the menu)",
+  "goes_with": [
+   "the ZV-E10 II open-gate state (sensor, size and encoder steps of zve10m2_102)"
+  ]
+ },
+ "while_applied": "every 16:9 picture on the rear screen fills the 3:2 panel (other movie formats and 16:9 playback look stretched there until the step is put back). HDMI (panel codes 2..5) keeps its fit words",
+ "not_checked": [
+  "on a camera: nothing of this design has run on a ZV-E10 II",
+  "the rear panel type byte 0x16d7b48 (expected 3 = 3:2 from Sony's 1,036,800 dots; a dump should read it)",
+  "that the frame widgets use row 1 on the rear panel (as on the A7 IV; the row comes from the widget object at run time)"
+ ],
+ "sites": [
+  {
+   "ram_address": "0x1e0450",
+   "old": "03000000",
+   "new": "00000000",
+   "note": "VDF fit mode for a 16:9 picture on a 3:2 panel (table 0x1e044c for picture code 2, entry for panel code 1): 3 letterbox to 0 fill. The rear screen then stretches the 16:9 live view over the whole 3:2 panel [A7 IV 0x1e4bcc, A7C II 0x1f8f4c]"
+  },
+  {
+   "ram_address": "0xe37658",
+   "old": "00002600",
+   "new": "00000000",
+   "note": "cpActAfWindow (focus area frames), check 0x128530: expected live-view rectangle for a 16:9 picture on the rear 3:2 panel (row 1, column 3), x, y: stock letterbox (0, 38, 640, 404) -> the whole panel (0, 0, 640, 480) [A7C II 0xec4350]"
+  },
+  {
+   "ram_address": "0xe3765c",
+   "old": "80029401",
+   "new": "8002e001",
+   "note": "cpActAfWindow (focus area frames), check 0x128530: expected live-view rectangle for a 16:9 picture on the rear 3:2 panel (row 1, column 3), w, h: stock letterbox (0, 38, 640, 404) -> the whole panel (0, 0, 640, 480) [A7C II 0xec4354]"
+  },
+  {
+   "ram_address": "0xe376d0",
+   "old": "00002600",
+   "new": "00000000",
+   "note": "cpActTrackingFrame (tracking and face frames), check 0x129468: expected live-view rectangle for a 16:9 picture on the rear 3:2 panel (row 1, column 3), x, y: stock letterbox (0, 38, 640, 404) -> the whole panel (0, 0, 640, 480) [A7C II 0xec4440]"
+  },
+  {
+   "ram_address": "0xe376d4",
+   "old": "80029401",
+   "new": "8002e001",
+   "note": "cpActTrackingFrame (tracking and face frames), check 0x129468: expected live-view rectangle for a 16:9 picture on the rear 3:2 panel (row 1, column 3), w, h: stock letterbox (0, 38, 640, 404) -> the whole panel (0, 0, 640, 480) [A7C II 0xec4444]"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x1e03fc",
+   "bytes": "02468a4201d1002070470020052918d8",
+   "note": "first 16 bytes of the fit-mode function 0x1e03fc [A7 IV 0x1e4b78], as in the file"
+  },
+  {
+   "ram_address": "0x1e043c",
+   "bytes": "022070470020032a38bf0320704700bf",
+   "note": "last 16 bytes of the fit-mode function before its tables [A7 IV 0x1e4bb8], as in the file"
+  },
+  {
+   "ram_address": "0x1e044c",
+   "bytes": "03000000",
+   "note": "picture code 2 (16:9), panel code 0 (4:3): 3 letterbox, left alone [A7 IV 0x1e4bc8], as in the file"
+  },
+  {
+   "ram_address": "0x1e0454",
+   "bytes": "00000000000000000000000002000000",
+   "note": "picture code 2, panel codes 2 to 5: 0, 0, 0, 2, as in the file"
+  },
+  {
+   "ram_address": "0x1e0464",
+   "bytes": "03000000000000000200000000000000",
+   "note": "the table for picture code 1 (3:2), panel codes 0 to 3: 3, 0, 2, 0, as in the file"
+  },
+  {
+   "ram_address": "0x1e076c",
+   "bytes": "4ff0090e08bf1020",
+   "note": "the picture-ratio function's 16:9 constants (moveq.w lr, #9; it eq; moveq r0, #16), left alone, as in the file"
+  },
+  {
+   "ram_address": "0x6a1488",
+   "bytes": "b0b502af82b005462868d0f880162846",
+   "note": "first 16 bytes of the de-squeeze switch 0x6a1488 (object slot 0x798), as in the file"
+  },
+  {
+   "ram_address": "0xe37650",
+   "bytes": "6b000000aa01e001",
+   "note": "cpActAfWindow row 1, the entry before the 16:9 entry (1:1: 107, 0, 426, 480), as in the file"
+  },
+  {
+   "ram_address": "0xe37660",
+   "bytes": "0000320080027c01",
+   "note": "cpActAfWindow row 1, the entry after the 16:9 entry (fifth aspect: 0, 50, 640, 380), as in the file"
+  },
+  {
+   "ram_address": "0xe37630",
+   "bytes": "00003c0080026801",
+   "note": "cpActAfWindow row 0 (rear output, other panel), the 16:9 entry (0, 60, 640, 360), left alone, as in the file"
+  },
+  {
+   "ram_address": "0xe376c8",
+   "bytes": "6b000000aa01e001",
+   "note": "cpActTrackingFrame row 1, the entry before the 16:9 entry (1:1: 107, 0, 426, 480), as in the file"
+  },
+  {
+   "ram_address": "0xe376d8",
+   "bytes": "0000320080027c01",
+   "note": "cpActTrackingFrame row 1, the entry after the 16:9 entry (fifth aspect: 0, 50, 640, 380), as in the file"
+  },
+  {
+   "ram_address": "0xe376a8",
+   "bytes": "00003c0080026801",
+   "note": "cpActTrackingFrame row 0 (rear output, other panel), the 16:9 entry (0, 60, 640, 360), left alone, as in the file"
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "design": "outsz2560_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10M2 (ZV-E10 II), firmware 1.02",
+ "title": "Output size of the stock 4K size class: 3840x2160 to 3840x2560, in the coprocessor's movie size table (RAM) (ZV-E10 II 1.02)",
+ "kind": "ram_words",
+ "artifact": "cpapp-b.bin, RAM only (tables the coprocessor builds after start-up; none of the words is in the file)",
+ "artifact_sha256": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c",
+ "generated_by": "build/build_og_zve10m2.py",
+ "ported_from": {
+  "design": "outsz2560_v1",
+  "build": "a7iv_602",
+  "as_on_the_a6700": "outsz2560_a6700_v1"
+ },
+ "table": "ZV-E10 II: movie size table 0x15fedd8 + 0x84 (set-up 0x4798d8), unit-count setting 0x15ff090 (the split rule reads byte [0x15ff080 + 0x10] at 0x4839aa), memory manager id rows 0x2183ce0 and key lists 0x2185ce0",
+ "regions_a_site_or_guard_may_lie_in": {
+  "size_table": [
+   "0x15fee5c",
+   "0x15feedc"
+  ],
+  "unit_count_setting": [
+   "0x15ff088",
+   "0x15ff098"
+  ],
+  "dmm_id_rows": [
+   "0x2183ce0",
+   "0x21847a8"
+  ],
+  "dmm_key_lists": [
+   "0x2185ce0",
+   "0x2187ce0"
+  ]
+ },
+ "summary": {
+  "sites": 1,
+  "bytes": 4,
+  "output_size": [
+   3840,
+   2560
+  ],
+  "picture_bytes_at_format_code_2": 12288000,
+  "stock_output_unit_bytes": 13271040,
+  "goes_with": [
+   "dmmwb4688_v1",
+   "ogsq_v3"
+  ]
+ },
+ "sites": [
+  {
+   "ram_address": "0x15feea4",
+   "old": "000f7008",
+   "new": "000f000a",
+   "note": "size class 3, second entry: output width and height [A7 IV 0x143c7bc]"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x15fee9c",
+   "bytes": "000f70083e040000",
+   "note": "the entry before: 3840, 2160, memory id 0x43e [A7 IV 0x143c7b4]"
+  },
+  {
+   "ram_address": "0x15feea8",
+   "bytes": "d9020000",
+   "note": "this entry's memory id, 0x2d9 [A7 IV 0x143c7c0]"
+  }
+ ],
+ "against_the_a6700_design": {
+  "design": "outsz2560_a6700_v1",
+  "sites_with_the_same_old_and_new_words": 1,
+  "of": 1,
+  "note": "a word that differs is a memory-manager key-list pointer (another RAM address on each body)"
+ },
+ "checked_against": [
+  "build/emu_size_table.py zve10m2_102 (the ZV-E10 II's set-up 0x4798d8 run alone): the size-table words and guards",
+  "build/emu_dmm_server.py --build zve10m2_102 (the ZV-E10 II's DMM set-up on its DmmCfg.bin): the id rows and key lists",
+  "assumed, guarded: the 16 bytes around the unit-count setting are zero on the camera (zero-initialised data; read as zero on the A7 IV)"
+ ]
+}

@@ -1,0 +1,195 @@
+{
+ "format": 1,
+ "kit": "ZV-E10 II",
+ "title": "ZV-E10 II open gate (kit 0.2)",
+ "version": "0.2",
+ "subtitle": "Firmware 1.02 · UNTESTED on a ZV-E10 II · memory only: a cold boot (battery out for 10 seconds) returns the camera to stock",
+ "apply": "windows/tools/camera_tests/CT6_memory_read_check/zve10m2_apply.py",
+ "sessions": "windows/camera_private",
+ "python": {
+  "windows": "windows/.venv/Scripts/python.exe",
+  "macos": "macos/.venv/bin/python",
+  "linux": "linux/.venv/bin/python"
+ },
+ "systems": [
+  "windows",
+  "macos",
+  "linux"
+ ],
+ "choices": [],
+ "boxes": [
+  {
+   "name": "Replug between steps",
+   "args": [
+    "--replug"
+   ],
+   "default": false,
+   "text": "The old way: each step in its own USB connection, with an unplug and replug of the cable in between (the newest saved read-only check must say READY first). Off: the read-only check and every step in ONE connection."
+  },
+  {
+   "name": "Movie check after apply",
+   "args": [
+    "--movie-check"
+   ],
+   "default": false,
+   "text": "After apply or screen: one more read-only session in Movie (unplug, set Movie, plug in again). It reads the logs that show whether the camera restarted by itself (a restart can be quick and easy to miss). The tests always end with it."
+  }
+ ],
+ "extra": [
+  "--no-screen",
+  "--no-meta",
+  "--a6700-window",
+  "--dsq-menu"
+ ],
+ "modes": [
+  {
+   "name": "Self-test",
+   "args": [
+    "--selftest"
+   ]
+  },
+  {
+   "name": "Dry run",
+   "args": [
+    "--dry-run"
+   ]
+  }
+ ],
+ "before": [
+  "Nothing of this kit has run on a ZV-E10 II. Cold boot the camera (battery out for 10 seconds), then switch it on in Still mode (the Still/Movie/S&Q button on Still).",
+  "USB Connection Mode: Mass Storage (MSC). Keep the camera switched on from the first step to the last.",
+  "Run the read-only check and the dump first, then the open gate. Afterwards unplug the cable and set Movie (XAVC HS 4K or XAVC S 4K, 24p or 25p). If the camera restarts by itself: run dump_info and send camera_private."
+ ],
+ "actions": [
+  {
+   "name": "Open gate apply",
+   "args": [
+    "apply"
+   ],
+   "text": "THE OPEN GATE (cold boot, Still mode): the read-only check, then L13, L5, L16, L19, S16, all in ONE USB session. A 3840x2560 file of the exact 3:2 sensor window 5952x3968 (the FX30 kit's window) in XAVC HS 4K and XAVC S 4K at 24p (25p on PAL), MP4 headers at 3840x2560, the rear screen at 3:2 (sent only if the check reads rear panel type 3)."
+  },
+  {
+   "name": "Open gate apply no screen",
+   "args": [
+    "apply",
+    "--no-screen"
+   ],
+   "text": "the open gate without the screen step: L13, L5, L16, L19 (use this if the check says the rear panel is not type 3)."
+  },
+  {
+   "name": "Open gate apply no meta",
+   "args": [
+    "apply",
+    "--no-meta"
+   ],
+   "text": "the open gate with the MP4 headers left at 3840x2160 (N19 for L19)."
+  },
+  {
+   "name": "Open gate apply a6700 window",
+   "args": [
+    "apply",
+    "--a6700-window"
+   ],
+   "text": "the open gate with the A6700 contributor's sensor window (W5: 5952x3876 from row 214, 2.4 percent too tall) in the place of the exact 3:2 one. Only if the default apply does not work."
+  },
+  {
+   "name": "Open gate apply dsq menu",
+   "args": [
+    "apply",
+    "--dsq-menu"
+   ],
+   "text": "the open gate WITH THE DE-SQUEEZE DISPLAY MENU (kit 0.2): open_gate_apply, then U37: MENU, the page of Brightness Setup, De-Squeeze Display with 3:2, 2:1, 2.25:1, 2.39:1, 2.55:1, 1.33V, 1.5V, 1.6V, 1.7V for movie and stills. A new menu item for this body; built and emulated, not run on a ZV-E10 II."
+  },
+  {
+   "name": "Open gate putback dsq menu",
+   "args": [
+    "putback",
+    "--dsq-menu"
+   ],
+   "text": "put back open_gate_apply_dsq_menu: U38 first (choose 3:2 in the menu before), then S17, L20, L17, L6, L14."
+  },
+  {
+   "name": "Open gate putback",
+   "args": [
+    "putback"
+   ],
+   "text": "put the 4K open gate back to stock: S17, L20, L17, L6, L14 (steps that find stock say NOTHING TO DO)."
+  },
+  {
+   "name": "Open gate putback a6700 window",
+   "args": [
+    "putback",
+    "--a6700-window"
+   ],
+   "text": "put back the state open_gate_apply_a6700_window applied (W6 for L6)."
+  },
+  {
+   "name": "Open gate 57k apply",
+   "args": [
+    "apply57"
+   ],
+   "text": "the 5.76K state (cold boot, Still mode): L13, L5, K16, K19, S16. 5760x3840 files at 24p (25p on PAL), 300 Mbps, no B frames, MP4 headers at 5760x3840. Cannot be mixed with open_gate_apply; 5.76K clips are not set up to play in the camera."
+  },
+  {
+   "name": "Open gate 57k apply no meta",
+   "args": [
+    "apply57",
+    "--no-meta"
+   ],
+   "text": "the 5.76K state with the MP4 headers left at 3840x2160 (J19 for K19)."
+  },
+  {
+   "name": "Open gate 57k apply dsq menu",
+   "args": [
+    "apply57",
+    "--dsq-menu"
+   ],
+   "text": "the 5.76K state with the De-Squeeze Display menu (U37 after S16)."
+  },
+  {
+   "name": "Open gate 57k putback dsq menu",
+   "args": [
+    "putback57",
+    "--dsq-menu"
+   ],
+   "text": "put back open_gate_57k_apply_dsq_menu: U38 first (choose 3:2 in the menu before), then S17, K20, K17, L6, L14."
+  },
+  {
+   "name": "Open gate 57k putback",
+   "args": [
+    "putback57"
+   ],
+   "text": "put the 5.76K state back to stock: S17, K20, K17, L6, L14."
+  },
+  {
+   "name": "Screen apply",
+   "args": [
+    "screen"
+   ],
+   "text": "only the screen step S16 (the 3:2 rear screen filled, the focus frames moved), on top of an applied open gate. Sent only if the read-only check reads rear panel type 3."
+  },
+  {
+   "name": "Screen putback",
+   "args": [
+    "screen-putback"
+   ],
+   "text": "put back only the screen step (S17)."
+  },
+  {
+   "name": "Test1 sensor window",
+   "args": [
+    "test1",
+    "--movie-check"
+   ],
+   "text": "DIAGNOSTIC 1, NOT A STATE TO SHOOT WITH (for open gate itself run open_gate_apply): raw write buffer and sensor side only (L13 + L5), then one read-only session in Movie. Expected: a steady picture and 3840x2160 clips holding the 3:2 window squeezed."
+  },
+  {
+   "name": "Test2 output size",
+   "args": [
+    "test2",
+    "--movie-check"
+   ],
+   "text": "DIAGNOSTIC 2, NOT A STATE TO SHOOT WITH AND NOT MEANT TO RECORD: diagnostic 1 plus the output size 3840x2560 (L13 + L5 + L16), WITHOUT the encoder step, then one read-only session. Expected, and the correct result: a steady picture, and a recording that STOPS BY ITSELF AFTER ABOUT A SECOND (the encoder is still set for 2,160 rows)."
+  }
+ ]
+}

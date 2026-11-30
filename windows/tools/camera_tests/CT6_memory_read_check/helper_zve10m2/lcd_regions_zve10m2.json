@@ -1,0 +1,57 @@
+{
+ "about": "Where the ZV-E10 II 1.02 screen design may have a site, and where only a guard (cpapp-b.bin addresses; build/build_lcd_zve10m2.py, modding/ZVE10M2_PORT_SCREEN.md). The form of helper_a6700/lcd_regions_a6700.json (read by the kit's header generator).",
+ "lcdfill_zve10m2_v1": {
+  "sites": [
+   [
+    "0x1e044c",
+    "0x1e0464"
+   ],
+   [
+    "0xe37618",
+    "0xe37690"
+   ],
+   [
+    "0xe37690",
+    "0xe37708"
+   ]
+  ],
+  "sites_note": "the fit words of a 16:9 picture (the site is 0x1e0450); the two frame tables (cpActAfWindow 0xe37618, cpActTrackingFrame 0xe37690)",
+  "guards": [
+   [
+    "0x1e03fc",
+    "0x1e0490"
+   ],
+   [
+    "0x1e0738",
+    "0x1e083c"
+   ],
+   [
+    "0x6a1488",
+    "0x6a1508"
+   ]
+  ],
+  "guards_note": "a guard may also lie in the fit-mode function with its tables, in the picture-ratio function or in the de-squeeze switch"
+ },
+ "dump_decoder": {
+  "pages": [
+   "0x1e0000",
+   "0xe37000",
+   "0x16d7000"
+  ],
+  "panel_type_rear": "0x16d7b48",
+  "panel_type_second": "0x16d7c78",
+  "fit_words_169": [
+   "0x1e044c",
+   "0x1e0450"
+  ],
+  "ratio_169_constants": [
+   "0x1e076c",
+   "0x1e0770"
+  ],
+  "frame_entries_row1_169": [
+   "0xe37658",
+   "0xe376d0"
+  ],
+  "desqueeze_switch_slot": "0x798 (object accessor; byte 0 code, byte 1 on)"
+ }
+}
