@@ -31,7 +31,7 @@ Build `zve10m2_102`: ZV-E10M2 firmware 1.02 (`BODYDATA.DAT`, SHA-256 32002491f87
 | K19 / K20, J19 | 19 / 20 | `ogfile57r300m1_zve10m2_v4` / `_v3` | 5760 x 3840, 300 Mbps, Level 6.1, no B frames: 296 av-cam.bin + 14 / 5 libmpr.so sites |
 | U37 / U38 | 37 / 38 | `dsqmenu_zve10m2_v1` | kit 0.2: De-Squeeze Display as a new item: hidden leaf 969 (Viewfinder Magnifi.) shown in column 3 with nine rows (its own two + seven of two other hidden viewfinder items), 22 row sites, 4 leaf sites, 12 label slots, 21 pointers, 7 tree values, a 5,600-byte block (DSQZ) that sets the preview lines; after S16 |
 
-Read helper `zve10m2read_v1` (check 45,576 bytes, dump 49,264; the upload bound is 65,520). Every library rebuilds byte for byte
+Read helper `zve10m2read_v1` (check 45,576 bytes, dump 49,424; the upload bound is 65,520; dump also reads five `CAM_VD_SEQUENCE` diagnostic pages: code `0x00481000..0x00482fff`, data `0x01615000..0x01616fff`, and context `0x01325000..0x01325fff`). Every library rebuilds byte for byte
 from the public `helper/readcheck.c` in this repository (d1d58b76, the A7C II / FX2 repositories' copy: 21 of 21).
 
 ## Checks (all offline)
