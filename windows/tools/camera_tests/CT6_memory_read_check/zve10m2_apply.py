@@ -1,11 +1,11 @@
 """ZV-E10 II (ZV-E10M2) firmware 1.02: apply, or put back, the open-gate state in the camera's MEMORY.
 
-  python zve10m2_apply.py apply      [--no-screen] [--no-meta] [--a6700-window] [--dsq-menu] [--dry-run]
-  python zve10m2_apply.py putback    [--no-screen] [--a6700-window] [--dsq-menu] [--dry-run]
-  python zve10m2_apply.py apply57    [--no-screen] [--no-meta] [--a6700-window] [--dsq-menu] [--dry-run]      (5760x3840 files)
-  python zve10m2_apply.py putback57  [--no-screen] [--a6700-window] [--dsq-menu] [--dry-run]
+  python zve10m2_apply.py apply      [--no-screen] [--no-meta] [--a6700-window] [--dsq-menu] [--keep-records] [--no-vdseq-panic] [--dry-run]
+  python zve10m2_apply.py putback    [--no-screen] [--a6700-window] [--dsq-menu] [--keep-records] [--no-vdseq-panic] [--dry-run]
+  python zve10m2_apply.py apply57    [--no-screen] [--no-meta] [--a6700-window] [--dsq-menu] [--keep-records] [--no-vdseq-panic] [--dry-run]      (5760x3840 files)
+  python zve10m2_apply.py putback57  [--no-screen] [--a6700-window] [--dsq-menu] [--keep-records] [--no-vdseq-panic] [--dry-run]
   python zve10m2_apply.py screen | screen-putback  [--dsq-menu] [--dry-run]
-  python zve10m2_apply.py test1 | test2  [--a6700-window] [--dry-run]       (DIAGNOSTICS, not usable states: see below)
+  python zve10m2_apply.py test1 | test2  [--a6700-window] [--keep-records] [--no-vdseq-panic] [--dry-run]       (DIAGNOSTICS, not usable states: see below)
   every one also takes --selftest (each step's self-test, nothing sent), --replug and --movie-check (below)
 
 NOTHING OF THIS KIT HAS RUN ON A ZV-E10 II. Every step was built from the 1.02 firmware files and checked in emulation only.
@@ -34,6 +34,12 @@ A6700's (with three pairs of drive-mode names swapped), its encoder and MP4 writ
   --a6700-window   with apply, apply57, their putbacks and the tests: W5 / W6 (ogsqa_zve10m2_v1) in the place of L5 / L6: the window
             the A6700 contributor chose (5952x3876 from row 214, the stock first-row register range), whose 3840x2560 picture is 2.37 %
             too tall. For a camera on which the default window does not work. The two refuse each other.
+  --keep-records   with apply, apply57, their putbacks and the tests: R16 (keeprec_zve10m2_v1) right after L5 / W5 (R17 right before L6 / W6
+            in putback forms). Overwrites drvparam vtable slot +0x10 (0x00d5ce68) with stock movs r0, #0; bx lr (0x00136295) so drive-mode
+            switches keep L5 / W5 stored_records intact (data-only write, L1 I-cache safe over PCIe DMA).
+  --no-vdseq-panic   DIAGNOSTIC ONLY, with apply, apply57, their putbacks and the tests: P16 (novdpanic_zve10m2_v1) appended on apply / test
+            forms (P17 prepended on putback forms). Sets bit 6 (0x40) of coprocessor .bss debug flag 0x015ff16e to skip the intentional fault
+            at 0x00481c16 in CAM_VD_SEQUENCE.
   --dsq-menu (kit 0.2): THE DE-SQUEEZE DISPLAY MENU, a new menu item for this body (dsqmenu_zve10m2_v1; the A7 IV kit's dsqmenu_v7
             rebuilt for this body's menu software, which has no De-Squeeze item of Sony's): one more step at the end (U37, after S16). The
             hidden Viewfinder Magnifi. item (this body has no viewfinder) is shown as De-Squeeze Display in the menu page of Brightness
@@ -241,6 +247,10 @@ def stop_hints(k, f):
     if k in ("S17", "U38") and "nothing is written" in text:
         say("If the De-Squeeze menu (--dsq-menu) was applied in this power-on: choose 3:2 in it, then run this put back again with --dsq-menu")
         say("  (the menu's put back U38 goes first). Or cold boot: battery out for 10 seconds.")
+    if k in ("R16", "R17") and "nothing is written" in text:
+        say("R16 / R17 expect drvparam vtable slot +0x10 (0x00d5ce68) and its guards to match stock or keeprec_zve10m2_v1: cold boot in Still mode.")
+    if k in ("P16", "P17") and "nothing is written" in text:
+        say("P16 / P17 expect .bss debug flag word 0x015ff16c and CAM_VD_SEQUENCE guards to match stock or novdpanic_zve10m2_v1: cold boot in Still mode.")
 
 
 # ------------------------------------------------------------ one USB session (one_session.py, 2026-11-29)
@@ -379,8 +389,8 @@ APPLYING = APPLY_SETS + ("screen",) + TESTS               # the forms that write
 
 
 def plan(a):
-    """The steps of a run, from the form and its options (a: what, no_screen, no_meta, a6700_window): the launchers, the app and the
-    publish's verify all take a run's steps from here."""
+    """The steps of a run, from the form and its options (a: what, no_screen, no_meta, a6700_window, keep_records, no_vdseq_panic): the launchers,
+    the app and the publish's verify all take a run's steps from here."""
     steps = STEPS[a.what]
     if a.no_screen and a.what not in APPLY_SETS + PUTBACK_SETS:
         raise SystemExit("--no-screen goes with apply, apply57 or their putbacks. Nothing was sent.")
@@ -388,10 +398,23 @@ def plan(a):
         raise SystemExit("--no-meta goes with apply or apply57 (the put backs L20 / K20 put back either encoder step). Nothing was sent.")
     if a.a6700_window and a.what not in WINDOW_SETS:
         raise SystemExit("--a6700-window goes with apply, apply57, their putbacks or a test. Nothing was sent.")
+    if getattr(a, "keep_records", False) and a.what not in WINDOW_SETS:
+        raise SystemExit("--keep-records goes with apply, apply57, their putbacks or a test. Nothing was sent.")
+    if getattr(a, "no_vdseq_panic", False) and a.what not in WINDOW_SETS:
+        raise SystemExit("--no-vdseq-panic goes with apply, apply57, their putbacks or a test. Nothing was sent.")
     if a.no_meta:
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.a6700_window:
         steps = tuple({"L5": "W5", "L6": "W6"}.get(k, k) for k in steps)
+    if getattr(a, "keep_records", False):
+        expanded = []
+        for k in steps:
+            if k in ("L6", "W6"):
+                expanded.append("R17")
+            expanded.append(k)
+            if k in ("L5", "W5"):
+                expanded.append("R16")
+        steps = tuple(expanded)
     if not a.no_screen:
         if a.what in APPLY_SETS:
             steps = steps + STEPS["screen"]
@@ -404,6 +427,11 @@ def plan(a):
             steps = (DSQ_MENU_PUTBACK,) + steps
         else:
             raise SystemExit("--dsq-menu goes with a form that has the screen step (apply, apply57, screen, or their put backs; not with --no-screen). Nothing was sent.")
+    if getattr(a, "no_vdseq_panic", False):
+        if a.what in PUTBACK_SETS:
+            steps = ("P17",) + steps
+        else:
+            steps = steps + ("P16",)
     return steps
 
 
@@ -422,6 +450,10 @@ def main():
                                                             "with a put back form: the menu's put back first (U38)")
     ap.add_argument("--a6700-window", action="store_true", help="with an apply, a putback or a test: the A6700 contributor's sensor window (W5 / W6, 5952x3876 from row 214) "
                                                                 "in the place of the default exact 3:2 window (L5 / L6)")
+    ap.add_argument("--keep-records", action="store_true", help="with apply, apply57, their putbacks or a test: R16 right after L5 / W5 (R17 before L6 / W6) "
+                                                                "to keep stored_records intact across drive-mode switches")
+    ap.add_argument("--no-vdseq-panic", action="store_true", help="DIAGNOSTIC ONLY, with apply, apply57, their putbacks or a test: P16 appended (P17 prepended on putback) "
+                                                                  "to set bit 6 of .bss debug flag 0x015ff16e and bypass CAM_VD_SEQUENCE fault 0x00481c16")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
@@ -487,6 +519,10 @@ def main():
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:
         say("--a6700-window: the sensor step is W5 (5952x3876 from row 214, the A6700 contributor's window); the picture is 2.4 % too tall.")
+    if a.keep_records:
+        say("--keep-records: includes R16 (or R17 on putback) to keep L5 / W5 stored_records intact across drive-mode switches.")
+    if a.no_vdseq_panic:
+        say("--no-vdseq-panic (DIAGNOSTIC ONLY): includes P16 (or P17 on putback) to bypass CAM_VD_SEQUENCE fault 0x00481c16.")
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the ZV-E10 II is not known:")
     say("so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
     if a.what in APPLY_SETS + TESTS:
@@ -540,6 +576,10 @@ def main():
         say("The screen step: on Movie the 3:2 rear screen should now be filled with the whole picture at its true shape. A circle should look round.")
         say("  While it is applied every 16:9 picture is shown stretched to 3:2 (other movie formats look wrong on the rear screen).")
         say("  Please report whether the focus and tracking frames sit on the subject, and what an HDMI monitor shows, if you use one.")
+    if "R16" in steps:
+        say("Keep stored records (R16): drvparam vtable slot +0x10 (0x00d5ce68) points to stock movs r0, #0; bx lr (0x00136295) so mode switches preserve L5 / W5 stored_records.")
+    if "P16" in steps:
+        say("Diagnostic-only (--no-vdseq-panic, P16): .bss debug flag 0x015ff16e bit 6 (0x40) is set to bypass the CAM_VD_SEQUENCE fault at 0x00481c16; use only for diagnostics.")
     if closing:
         if not movie:
             say(">>> Unplug USB, set %s, then run dump_info on Movie (after a restart too)." % MOVIE)

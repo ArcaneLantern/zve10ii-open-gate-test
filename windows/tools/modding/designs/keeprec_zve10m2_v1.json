@@ -1,0 +1,62 @@
+{
+ "design": "keeprec_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10M2 (ZV-E10 II), firmware 1.02",
+ "title": "Keep L5/W5 stored_records in coprocessor RAM across drive-mode switches: overwrite drvparam vtable slot +0x10 (0x00d5ce68) from 0x009226f1 to stock movs r0, #0; bx lr (0x00136295) (ZV-E10 II 1.02)",
+ "kind": "ram_words",
+ "artifact": "cpapp-b.bin 1.02 (ZV-E10M2), its loaded image in coprocessor RAM: vtable data word only (no instruction cache invalidation required over PCIe DMA)",
+ "artifact_sha256": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c",
+ "regions_a_site_or_guard_may_lie_in": {
+  "drvparam_vtable": [
+   "0xd5ce58",
+   "0xd5ce88"
+  ],
+  "stock_ret0_stub": [
+   "0x136294",
+   "0x136298"
+  ],
+  "drvparam_callsite": [
+   "0x921a78",
+   "0x921a84"
+  ]
+ },
+ "summary": {
+  "sites": 1,
+  "bytes": 4,
+  "guards": 4,
+  "goes_with": [
+   "ogsq_zve10m2_v1",
+   "ogsqa_zve10m2_v1"
+  ]
+ },
+ "sites": [
+  {
+   "ram_address": "0xd5ce68",
+   "old": "f1269200",
+   "new": "95621300",
+   "note": "pobj->vt[+0x10]: stock 0x009226f1 (wrapper calling calculator 0x0035c6bd) -> 0x00136295 (stock Thumb movs r0, #0; bx lr at 0x00136294)"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0xd5ce58",
+   "bytes": "471492004b1492001f209200bdc63500",
+   "note": "drvparam vtable slots +0x00..+0x0c immediately before +0x10"
+  },
+  {
+   "ram_address": "0xd5ce6c",
+   "bytes": "d72492005b1492007314920093149200",
+   "note": "drvparam vtable slots +0x14..+0x20 immediately after +0x10"
+  },
+  {
+   "ram_address": "0x136294",
+   "bytes": "00207047",
+   "note": "stock Thumb stub movs r0, #0; bx lr at 0x00136294"
+  },
+  {
+   "ram_address": "0x921a78",
+   "bytes": "daf89c0601680e690199b047",
+   "note": "callsite at 0x00921a78 loading [sl, #0x69c] -> vt[+0x10] and calling blx r6"
+  }
+ ]
+}
