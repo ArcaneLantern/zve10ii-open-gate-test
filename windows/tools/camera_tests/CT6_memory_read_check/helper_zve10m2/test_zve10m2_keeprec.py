@@ -689,16 +689,85 @@ class TestZve10m2KeepRecIntegration(unittest.TestCase):
             self.assertEqual(res_r16["errors"], [])
             self.assertIn("DONE: ", res_r16["text"])
 
-            # Across all 5 4K modes: 0x00136294 runs, SP balanced, [r4+0x118]=0x5a, L5/W5 bytes preserved
+            # Across all 5 4K modes in both NTSC and PAL: 0x00136294 runs, SP balanced, [r4+0x118]=0x5a, L5/W5 bytes preserved
+            for region in ("ntsc", "pal"):
+                for mode in MODES:
+                    seed = bytes.fromhex(srs[hex(mode)][region]["design"])
+                    res = self._run_mode_switch(mem, mode, seed)
+                    self.assertEqual(res["sp"], res["stack_top"], f"SP imbalance for {design_name} {region} {hex(mode)}")
+                    self.assertGreater(res["hits"]["stub_ret0"], 0, f"0x00136294 not hit for {region} {hex(mode)}")
+                    self.assertEqual(res["hits"]["calc"], 0, f"calc ran unexpectedly for {region} {hex(mode)}")
+                    self.assertEqual(res["record"][0x118], 0x5A)
+                    self.assertEqual(res["record"][:0x118], seed[:0x118])
+                    self.assertEqual(res["record"][0x119:], seed[0x119:])
+
+            # Path 2 (pobj->vt[+0x08] = 0x0092201e, 31-mode GParam Calc loop called by 0x0035d034):
+            # R16 intercepts all 31 vt[+0x10] calls and keeps all 5 4K stored_records intact.
+            uc = _arm32_setup_image(mem)
+            stack_top, ret_addr = 0x2200000, 0x2300000
+            for off, val in POBJ_FIELDS.items():
+                uc.mem_write(POBJ + off, struct.pack("<I", val))
+            seeds = {}
             for mode in MODES:
-                seed = bytes.fromhex(srs[hex(mode)]["ntsc"]["design"])
-                res = self._run_mode_switch(mem, mode, seed)
-                self.assertEqual(res["sp"], res["stack_top"], f"SP imbalance for {design_name} {hex(mode)}")
-                self.assertGreater(res["hits"]["stub_ret0"], 0, f"0x00136294 not hit for {hex(mode)}")
-                self.assertEqual(res["hits"]["calc"], 0, f"calc ran unexpectedly for {hex(mode)}")
-                self.assertEqual(res["record"][0x118], 0x5A)
-                self.assertEqual(res["record"][:0x118], seed[:0x118])
-                self.assertEqual(res["record"][0x119:], seed[0x119:])
+                s = bytes.fromhex(srs[hex(mode)]["ntsc"]["design"])
+                seeds[mode] = s
+                uc.mem_write(RECORDS_BASE + MODE_INDICES[mode] * REC_SIZE, s)
+            vt08_hits = {"stub_ret0": 0, "calc": 0}
+
+            def on_vt08(u, addr, _sz, _):
+                if addr == 0x00136294:
+                    vt08_hits["stub_ret0"] += 1
+                elif addr == 0x0035C6BC:
+                    vt08_hits["calc"] += 1
+
+            uc.hook_add(UC_HOOK_CODE, on_vt08, begin=0x00136294, end=0x00136296)
+            uc.hook_add(UC_HOOK_CODE, on_vt08, begin=0x0035C6BC, end=0x0035C6BE)
+            uc.reg_write(R32.UC_ARM_REG_R0, POBJ)
+            uc.reg_write(R32.UC_ARM_REG_R1, 0)
+            uc.reg_write(R32.UC_ARM_REG_R2, IMAGER + 0x554)
+            uc.reg_write(R32.UC_ARM_REG_SP, stack_top)
+            uc.reg_write(R32.UC_ARM_REG_LR, ret_addr | 1)
+            uc.emu_start(0x0092201E | 1, ret_addr, count=2_000_000)
+            self.assertEqual(uc.reg_read(R32.UC_ARM_REG_SP), stack_top)
+            self.assertEqual(vt08_hits["stub_ret0"], 31)
+            self.assertEqual(vt08_hits["calc"], 0)
+            for mode, s in seeds.items():
+                got = bytes(uc.mem_read(RECORDS_BASE + MODE_INDICES[mode] * REC_SIZE, REC_SIZE))
+                self.assertEqual(got, s, f"vt[+0x08] modified {design_name} {hex(mode)}")
+
+            # Path 3 (imager->vt[+0xec] = 0x00921d5a, SensHCycle Extended HMAX recalc path):
+            # R16 intercepts vt[+0x10] cleanly with SP balanced and r0 == 0.
+            uc = _arm32_setup_image(mem)
+            uc.mem_write(IMAGER, struct.pack("<I", 0x00D5B9FC))
+            uc.mem_write(IMAGER + 0x69C, struct.pack("<I", POBJ))
+            for off, val in POBJ_FIELDS.items():
+                uc.mem_write(POBJ + off, struct.pack("<I", val))
+            uc.mem_write(RECORDS_BASE + MODE_INDICES[0x8D0] * REC_SIZE, seeds[0x8D0])
+            _thumb_bx_lr(uc, 0x007EC7BA, 0)
+            _thumb_bx_lr(uc, 0x0091F73E, 1)
+            _thumb_bx_lr(uc, 0x0091F712, 0)
+            vtec_hits = {"stub_ret0": 0, "calc": 0}
+
+            def on_vtec(u, addr, _sz, _):
+                if addr == 0x00136294:
+                    vtec_hits["stub_ret0"] += 1
+                elif addr == 0x0035C6BC:
+                    vtec_hits["calc"] += 1
+
+            uc.hook_add(UC_HOOK_CODE, on_vtec, begin=0x00136294, end=0x00136296)
+            uc.hook_add(UC_HOOK_CODE, on_vtec, begin=0x0035C6BC, end=0x0035C6BE)
+            uc.reg_write(R32.UC_ARM_REG_R0, IMAGER)
+            uc.reg_write(R32.UC_ARM_REG_R1, 0x8D0)
+            uc.reg_write(R32.UC_ARM_REG_R2, 1)
+            uc.reg_write(R32.UC_ARM_REG_R3, 0)
+            uc.reg_write(R32.UC_ARM_REG_SP, stack_top)
+            uc.reg_write(R32.UC_ARM_REG_LR, ret_addr | 1)
+            uc.emu_start(0x00921D5A | 1, ret_addr, count=2_000_000)
+            self.assertEqual(uc.reg_read(R32.UC_ARM_REG_SP), stack_top)
+            self.assertEqual(uc.reg_read(R32.UC_ARM_REG_R0), 0)
+            self.assertEqual(vtec_hits["stub_ret0"], 1)
+            self.assertEqual(vtec_hits["calc"], 0)
+            self.assertEqual(bytes(uc.mem_read(RECORDS_BASE + MODE_INDICES[0x8D0] * REC_SIZE, REC_SIZE)), seeds[0x8D0])
 
             # Put back via R17.so in ARM64 Unicorn: stock calc overwrites again
             res_r17 = run_write_lib(r17_so, mem)
@@ -789,6 +858,75 @@ class TestZve10m2KeepRecIntegration(unittest.TestCase):
         res_restored = self._run_vdseq(mem)
         self.assertIsNotNone(res_restored["err"])
         self.assertEqual(res_restored["fault"].get("pc"), 0x00481C16)
+
+    def _run_wdt_timeout(self, mem):
+        """Execute 0x0046728c (second reader of [0x015ff080 + 0xee] bit 6: WatchDogTimer TimeOut)."""
+        uc = _arm32_setup_image(mem)
+        stack_top, ret_addr = 0x2200000, 0x2300000
+        _thumb_bx_lr(uc, 0x00AD79B8, 0)
+        # 0x004672aa uses blx #0x5bcfb0 (ARM mode stub: mov r0, #0; bx lr)
+        uc.mem_write(0x005BCFB0, struct.pack("<II", 0xE3A00000, 0xE12FFF1E))
+        _thumb_bx_lr(uc, 0x00ACA2C0, 0)
+        hits = {"aca2c0": 0}
+        fault = {}
+
+        def on_code(u, addr, _sz, _):
+            if addr == 0x00ACA2C0:
+                hits["aca2c0"] += 1
+
+        def on_unmapped(u, access, address, size, value, _):
+            fault["pc"] = u.reg_read(R32.UC_ARM_REG_PC)
+            fault["addr"] = address
+            return False
+
+        uc.hook_add(UC_HOOK_CODE, on_code, begin=0x00ACA2C0, end=0x00ACA2C2)
+        uc.hook_add(UC_HOOK_MEM_WRITE_UNMAPPED, on_unmapped)
+        uc.reg_write(R32.UC_ARM_REG_SP, stack_top)
+        uc.reg_write(R32.UC_ARM_REG_LR, ret_addr | 1)
+        err = None
+        try:
+            uc.emu_start(0x0046728C | 1, ret_addr, count=200_000)
+        except UcError as exc:
+            err = exc
+        return {
+            "err": err,
+            "fault": fault,
+            "hits": hits,
+            "sp": uc.reg_read(R32.UC_ARM_REG_SP),
+            "stack_top": stack_top,
+        }
+
+    def test_p16_skips_wdt_timeout_force_exception(self):
+        img = CPAPP_PATH.read_bytes()
+        p16_so = (HERE / zr.WRITE_STEPS["P16"][0]).read_bytes()
+        p17_so = (HERE / zr.WRITE_STEPS["P17"][0]).read_bytes()
+
+        mem = CoprocMem(img)
+        mem.seed_design("novdpanic_zve10m2_v1", applied=False)
+
+        # Stock: faults at 0x004672b0 (str r0, [r0]) with DFAR=0
+        res_stock = self._run_wdt_timeout(mem)
+        self.assertIsNotNone(res_stock["err"])
+        self.assertEqual(res_stock["fault"].get("pc"), 0x004672B0)
+        self.assertEqual(res_stock["fault"].get("addr"), 0)
+
+        # Patched via P16.so: skips force exception and takes graceful 0x00aca2c0 path
+        res_p16 = run_write_lib(p16_so, mem)
+        self.assertEqual(res_p16["errors"], [])
+        self.assertIn("DONE: ", res_p16["text"])
+        res_patched = self._run_wdt_timeout(mem)
+        self.assertIsNone(res_patched["err"])
+        self.assertEqual(res_patched["fault"], {})
+        self.assertEqual(res_patched["sp"], res_patched["stack_top"])
+        self.assertEqual(res_patched["hits"]["aca2c0"], 1)
+
+        # Restored via P17.so: faults at 0x004672b0 again
+        res_p17 = run_write_lib(p17_so, mem)
+        self.assertEqual(res_p17["errors"], [])
+        self.assertIn("DONE: ", res_p17["text"])
+        res_restored = self._run_wdt_timeout(mem)
+        self.assertIsNotNone(res_restored["err"])
+        self.assertEqual(res_restored["fault"].get("pc"), 0x004672B0)
 
 
 if __name__ == "__main__":

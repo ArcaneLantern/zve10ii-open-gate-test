@@ -201,8 +201,10 @@ def regions(name, d):
         return tuple((int(a, 16), int(b, 16)) for a, b in r["sites"]), tuple((int(a, 16), int(b, 16)) for a, b in r["guards"])
     r = {k: (int(a, 16), int(b, 16)) for k, (a, b) in d["regions_a_site_or_guard_may_lie_in"].items()}
     if name == "keeprec_zve10m2_v1":
+        assert r["drvparam_vtable"] == (0xD5CE58, 0xD5CE88) and r["stock_ret0_stub"] == (0x136294, 0x136298) and r["drvparam_callsite"] == (0x921A78, 0x921A84)
         return (r["drvparam_vtable"],), (r["stock_ret0_stub"], r["drvparam_callsite"])
     if name == "novdpanic_zve10m2_v1":
+        assert r["vdseq_dbg_flag"] == (0x15FF164, 0x15FF174) and r["vdseq_check_code"] == (0x481BB8, 0x481C18)
         return (r["vdseq_dbg_flag"],), (r["vdseq_check_code"],)
     assert r["size_table"] == (0x15FEE5C, 0x15FEEDC) and r["unit_count_setting"] == (0x15FF088, 0x15FF098)       # build/emu_size_table.py zve10m2_102
     if name == "outsz2560_zve10m2_v1":
