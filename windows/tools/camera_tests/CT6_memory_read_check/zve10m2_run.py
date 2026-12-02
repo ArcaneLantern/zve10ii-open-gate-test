@@ -42,7 +42,7 @@ S3 = HERE / "helper_zve10m2"                   # this kit's folder (the name S3 
 READ_LABELS = ("zve10m2read_v1 ",)             # read helpers whose READY verdict an apply accepts
 PANEL_NAMES = {1: "16:9", 2: "4:3", 3: "3:2"}
 PINS = {"check": ("libJit_zve10m2_check.so", "c9b0632342bc964a9fa15c702cefab387ab20dac325cad894eceb849e937c3e1"),      # zve10m2read_v1 (2026-11-30)
-        "dump": ("libJit_zve10m2_dump.so", "69344a1029b4b540cc5a945e62b631f4fcb7b889303b5d6979d8e625fa6c1302")}
+        "dump": ("libJit_zve10m2_dump.so", "e1b2324ed2a800edb35f687f176b3cbfb380f79466ad7792b17569d43a900dba")}
 LEVELS = {"check": 101, "dump": 102}              # numbers outside the A7 IV runner's own levels: none of its level-specific code runs
 # THE WRITE STEPS. Each is one library built from the A7 IV helper's write code with this camera's tables (helper_zve10m2/build_zve10m2_write.sh).
 # They change the running camera's memory until a cold boot. They are run through zve10m2_apply.py, never by a launcher of the read-only kit.
@@ -108,8 +108,10 @@ LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)
-# Libraries of other kits a cut-off run could have left on the service partition: none is known for this body (R.KNOWN_LIBS).
-EARLIER_LIBS = {}
+# Libraries of earlier builds a cut-off run could have left on the service partition (R.KNOWN_LIBS).
+EARLIER_LIBS = {
+    "69344a1029b4b540cc5a945e62b631f4fcb7b889303b5d6979d8e625fa6c1302": "earlier kit 0.2 read-only dump (zve10m2read_v1)",
+}
 EXTRA_LIBS = {}                                   # --remove-library: one more file, named by its SHA-256 on the command line
 
 
@@ -378,6 +380,36 @@ def decode_pages(pages):
                                 "other": sum(g not in (w["stock"], w["new"]) for g, w in zip(got, sw))}
     if disp:
         out["display"] = disp
+    # CAM_VD_SEQUENCE diagnostic pages (issues #3 / #4): code around PC 0x00481c16 / LR 0x00481c09 / return 0x00481ed3,
+    # data around r5 0x01615ab0 / r1 0x01615ab4 / stack ref 0x01616284, and context around r4/r6/r8 0x01325cf8
+    vdseq = {}
+    code_hashes = {}
+    for a in (0x481000, 0x482000):
+        b = mem(a, 4096)
+        if b is not None:
+            code_hashes[hex(a)] = c.sha256(b)
+    if code_hashes:
+        vdseq["code_pages_sha256"] = code_hashes
+    b = mem(0x481BF0, 64)
+    if b is not None:
+        vdseq["code_0x481bf0_64b"] = b.hex()
+    b = mem(0x1615AA0, 48)
+    if b is not None:
+        words = list(struct.unpack("<12I", b))
+        vdseq["data_0x1615aa0"] = ["0x%08x" % w for w in words]
+        vdseq["r5_0x1615ab0"] = "0x%08x" % words[4]
+        vdseq["r1_0x1615ab4"] = "0x%08x" % words[5]
+    b = mem(0x1616270, 48)
+    if b is not None:
+        words = list(struct.unpack("<12I", b))
+        vdseq["data_0x1616270"] = ["0x%08x" % w for w in words]
+        vdseq["stack_0x1616284"] = "0x%08x" % words[5]
+    b = mem(0x1325CF8, 32)
+    if b is not None:
+        words = list(struct.unpack("<8I", b))
+        vdseq["ctx_0x1325cf8"] = ["0x%08x" % w for w in words]
+    if vdseq:
+        out["vdseq_diag"] = vdseq
     return out
 
 
@@ -611,6 +643,19 @@ def report(session, facts, which):
                 lines.append("  screen step words: %(stock)d stock, %(new)d applied, %(other)d other" % dp["screen_words"])
             for t, rw in dp.get("frame_rectangles_16x9_picture", {}).items():
                 lines.append("  frame table %s: %s" % (t, ", ".join("%s %s" % kv for kv in rw.items())))
+        vd = d.get("vdseq_diag")
+        if vd:
+            lines.append("CAM_VD_SEQUENCE diagnostic pages (raw 4 KB bins saved as cp_vdseq*.bin):")
+            if "code_pages_sha256" in vd:
+                lines.append("  code pages sha256: " + ", ".join("%s %s" % (a, h[:16]) for a, h in vd["code_pages_sha256"].items()))
+            if "code_0x481bf0_64b" in vd:
+                lines.append("  code 0x00481bf0..0x00481c2f: %s" % vd["code_0x481bf0_64b"])
+            if "data_0x1615aa0" in vd:
+                lines.append("  data [0x01615ab0]=%s [0x01615ab4]=%s (0x01615aa0..: %s)" % (vd["r5_0x1615ab0"], vd["r1_0x1615ab4"], " ".join(vd["data_0x1615aa0"])))
+            if "data_0x1616270" in vd:
+                lines.append("  data [0x01616284]=%s (0x01616270..: %s)" % (vd["stack_0x1616284"], " ".join(vd["data_0x1616270"])))
+            if "ctx_0x1325cf8" in vd:
+                lines.append("  ctx  0x01325cf8..: %s" % " ".join(vd["ctx_0x1325cf8"]))
     if "main_log_lines" in f:
         lines.append("main-processor log: %d lines copied (in the result file)" % f["main_log_lines"])
     session.save_bytes("zve10m2_report.txt", ("\n".join(lines) + "\n").encode())

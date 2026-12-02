@@ -4,7 +4,7 @@ title ZV-E10 II open gate dump info - kit %VERSION%
 rem ZV-E10 II (firmware 1.02): read-only dump of facts for the port (the logs that show a restart, tables, memory map).
 rem READ-ONLY: nothing in the camera's memory or settings is changed. Extra options are passed on, e.g.  --dry-run  --selftest
 cd /d "%~dp0"
-echo ==== ZV-E10 II open gate dump info, kit %VERSION%: zve10m2_run.py dump; dump 69344a10 ====
+echo ==== ZV-E10 II open gate dump info, kit %VERSION%: zve10m2_run.py dump; dump e1b2324e ====
 if not exist ".venv\Scripts\python.exe" (
   echo Python environment missing: run setup.cmd first.
   pause

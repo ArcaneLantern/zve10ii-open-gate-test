@@ -67,7 +67,10 @@ DUMP_FIXED = (("matrix", 0x105C000, 1), ("sizetable", 0x15FE000, 2), ("records",
               # sites 0x214deb0.., the parents' records 0x214bbcc.., the id rows 0x2183ce0..0x21847a8 and key lists 0x2185ce0..0x2187ce0
               ("dmmglobals", 0x1638000, 1), ("dmmrecs", 0x214D000, 1), ("dmmparents", 0x214B000, 1), ("dmmids", 0x2183000, 2), ("dmmkeys", 0x2185000, 3),
               # the resize module's working structure 0x1329138 and settings 0x16174b0 (build/emu_rc_fit_zve10m2.py ENTRY/WORK/SHIFT)
-              ("resizework", 0x1329000, 1), ("resizestate", 0x1617000, 1))
+              ("resizework", 0x1329000, 1), ("resizestate", 0x1617000, 1),
+              # CAM_VD_SEQUENCE diagnostic pages (issues #3 / #4: data abort at PC 0x00481c16, LR 0x00481c09, stack return 0x00481ed3,
+              # r5 0x01615ab0, r1 0x01615ab4, stack ref 0x01616284, r4/r6/r8 0x01325cf8)
+              ("vdseqcode", 0x481000, 2), ("vdseqdata", 0x1615000, 2), ("vdseqctx", 0x1325000, 1))
 RESIZE_WORK, RESIZE_SETTINGS = 0x1329138, 0x16174B0
 DMM_WORKSPACE, DMM_UNITS = 0x1638724, 0x1638278
 
