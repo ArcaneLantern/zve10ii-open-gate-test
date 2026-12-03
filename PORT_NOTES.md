@@ -29,6 +29,8 @@ Build `zve10m2_102`: ZV-E10M2 firmware 1.02 (`BODYDATA.DAT`, SHA-256 32002491f87
 | L19 / L20, N19 | 19 / 20 | `ogfile2560_hs_s_zve10m2_v2` / `_v1` | 101 av-cam.bin sites + 6 / 4 libmpr.so sites (v2: MP4 headers 3840 x 2560); the ZV-E1 kit's bytes |
 | K16 / K17 | 16 / 17 | `og57cp_zve10m2_v1` | 5.76K: unit count, id row, size word (5 words, 6 guards) |
 | K19 / K20, J19 | 19 / 20 | `ogfile57r300m1_zve10m2_v4` / `_v3` | 5760 x 3840, 300 Mbps, Level 6.1, no B frames: 296 av-cam.bin + 14 / 5 libmpr.so sites |
+| R16 / R17 | 16 / 17 | `keeprec_zve10m2_v1` | `--keep-records`: drvparam vtable slot `+0x10` (`0x00d5ce68`) `0x009226f1` -> stock `movs r0, #0; bx lr` (`0x00136295` at `0x00136294`) so mode switches keep L5 / W5 stored records (data-only write, I-cache safe) |
+| P16 / P17 | 16 / 17 | `novdpanic_zve10m2_v1` | `--no-vdseq-panic` (diagnostic-only): sets bit 6 (`0x40`) of `.bss` debug flag `0x015ff16e` (`0x015ff16c` `00000000` -> `00004000`) to skip `CAM_VD_SEQUENCE` intentional fault at `0x00481c16` |
 | U37 / U38 | 37 / 38 | `dsqmenu_zve10m2_v1` | kit 0.2: De-Squeeze Display as a new item: hidden leaf 969 (Viewfinder Magnifi.) shown in column 3 with nine rows (its own two + seven of two other hidden viewfinder items), 22 row sites, 4 leaf sites, 12 label slots, 21 pointers, 7 tree values, a 5,600-byte block (DSQZ) that sets the preview lines; after S16 |
 
 Read helper `zve10m2read_v1` (check 45,576 bytes, dump 49,424; the upload bound is 65,520; dump also reads five `CAM_VD_SEQUENCE` diagnostic pages: code `0x00481000..0x00482fff`, data `0x01615000..0x01616fff`, and context `0x01325000..0x01325fff`). Every library rebuilds byte for byte

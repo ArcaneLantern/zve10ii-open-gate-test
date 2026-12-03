@@ -102,9 +102,19 @@ WRITE_STEPS = {
     "U38": ("libJit_zve10m2_U38.so", "9d2f99248dc6ee68e55990be137ab8c71c216edd81d709b0bd529cc8ee2267d2", "put back the De-Squeeze Display menu dsqmenu_zve10m2_v1"),
     "J19": ("libJit_zve10m2_J19.so", "4391b06c22ea14814bc36f9cad9ad9ed3db8788b0c5cb3a9e23531736b777ba2",
            "apply the 5.76K encoder-side design ogfile57r300m1_zve10m2_v3 (296 + 5 sites; the MP4 headers keep 3840x2160)"),
+    # Keep L5/W5 stored_records across drive-mode switches (--keep-records): level 16/17 data/vtable word (0x00d5ce68 -> stock 0x00136295).
+    "R16": ("libJit_zve10m2_R16.so", "b322be23e67bc98ab1b5a8785d3926843e09e2ff22f1403113dbe66ce27cb95c",
+            "apply keeprec_zve10m2_v1 (drvparam vtable +0x10 at 0x00d5ce68 -> stock ret0 stub 0x00136295 to preserve L5/W5 stored records)"),
+    "R17": ("libJit_zve10m2_R17.so", "11061fc66ce5b67efd042afe256a3cd48b0db27182dd23acf99a72faa7a99842",
+            "put back keeprec_zve10m2_v1"),
+    # Diagnostic-only CAM_VD_SEQUENCE fault bypass (--no-vdseq-panic): level 16/17 .bss debug flag bit 6 (0x015ff16c: 0 -> 0x00400000 LE 00004000).
+    "P16": ("libJit_zve10m2_P16.so", "b9b13083d930fa6a3934623f65d2e56466b3c5a43fa3d62e64d1bff9fe9e8fd5",
+            "apply novdpanic_zve10m2_v1 (diagnostic-only: set bit 6 of .bss debug flag 0x015ff16e to bypass CAM_VD_SEQUENCE fault at 0x00481c16)"),
+    "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
+            "put back novdpanic_zve10m2_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600}[k[0]] + int(k[1:])
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)

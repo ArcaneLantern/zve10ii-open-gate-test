@@ -12,10 +12,13 @@ used as it is. This writes, into helper/:
   expected_words_outsz2560_zve10m2_v1.h      levels 16/17 (L16/L17): the output-size word and its guards
   expected_words_og57cp_zve10m2_v1.h         levels 16/17 (K16/K17): the five words of the 5.76K state and their guards
   expected_words_lcdfill_zve10m2_v1.h        levels 16/17 (S16/S17): the rear screen at 3:2 and the frame rectangles
+  expected_words_keeprec_zve10m2_v1.h        levels 16/17 (R16/R17): drvparam vtable slot +0x10 to preserve L5/W5 stored_records
+  expected_words_novdpanic_zve10m2_v1.h      levels 16/17 (P16/P17): .bss debug flag bit 6 to bypass CAM_VD_SEQUENCE fault
 and, through gen_zve10m2_write_mp.py, the main-processor headers (levels 19/20). Every stock byte is compared with the 1.02 files here.
 """
 import hashlib
 import json
+import os
 import struct
 import sys
 from pathlib import Path
@@ -24,13 +27,27 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "helper"
 ROOT = HERE.parents[2]
 EX = ROOT / "work/extracted/zve10m2_102/0700_part_image/dev"
+EXTRACTED_DEV = Path(os.environ.get("ZVE10M2_EXTRACTED_DEV", EX))
 DES = ROOT / "modding/designs"
 sys.path.insert(0, str(ROOT / "build"))
+sys.path.insert(0, str(ROOT / "modding/zve10m2"))
 import parse_dmmcfg  # noqa: E402
 
 BUILD = "zve10m2_102"
 BASE = 0x108000
-IMAGE = (EX / "nflasha8/cpapp-b.bin").read_bytes()
+
+
+def _find_cpapp():
+    if os.environ.get("ZVE10M2_CPAPP"):
+        return Path(os.environ["ZVE10M2_CPAPP"])
+    for rel in ("nflasha8/cpapp-b.bin", "nflasha8_cp/cpapp-b.bin", "../ghidra_targets/cpapp-b.bin", "cpapp-b.bin"):
+        p = EXTRACTED_DEV / rel
+        if p.is_file():
+            return p
+    return EXTRACTED_DEV / "nflasha8/cpapp-b.bin"
+
+
+IMAGE = _find_cpapp().read_bytes()
 IMAGE_END = BASE + len(IMAGE)
 CP_DATA_LO = 0xC80000                                  # every cpapp-b.bin site of the sensor designs lies in its tables (picture records 0xcca5b0 on)
 REC = 0x170
@@ -118,9 +135,13 @@ def dmm_header(name="dmmwb_zve10m2_v1"):
     """helper_fx2/gen_fx2_write.dmm_header for this body: four size words, three in group 0x88 (parent key 0x6fa, which must hold all three)
     and one in group 0x8c (parent key 0x74d, which holds it beside five other units). No layout is steered, so there is no spare key."""
     design_ = design(name)
-    cfg = parse_dmmcfg.Config(parse_dmmcfg.find_file(BUILD), BUILD)
+    dmm_cfg = next((p for p in (EXTRACTED_DEV / "nflasha8/DmmCfg.bin",
+                                 EXTRACTED_DEV / "nflasha8_cp/DmmCfg.bin",
+                                 EXTRACTED_DEV / "../ghidra_targets/DmmCfg.bin") if p.is_file()), None)
+    cfg = parse_dmmcfg.Config(dmm_cfg or parse_dmmcfg.find_file(BUILD), BUILD)
     assert hashlib.sha256(cfg.data).hexdigest() == design_["dmmcfg_sha256"]
-    ram = lambda u: cfg.ram("unit_records", u["seq"] * 0x14)
+    unit_rec_base = parse_dmmcfg.RAM[BUILD]["unit_records"]
+    ram = lambda u: cfg.ram("unit_records", u["seq"] * 0x14) or (unit_rec_base + u["seq"] * 0x14)
     by_ram = {ram(u): u for g in cfg.groups for u in g["units"]}
     new_size = design_["summary"]["unit_size"]
     sites, recs, per_group = [], [], {}
@@ -154,7 +175,7 @@ def dmm_header(name="dmmwb_zve10m2_v1"):
     busy = sorted(in_groups - elsewhere)
     assert busy == sorted(int(k, 16) for k in design_["dmm_ram"]["busy_keys"]) == [0x57F, 0x634, 0x635] and in_groups - set(busy) == {0x2DA}
     out = [HEAD % name,
-           "/* The memory manager's RAM copy of its unit records (cpapp-b.bin 1.02, %#x on): %d words in %d records. */" % (cfg.ram("unit_records", 0), len(sites), len(recs)),
+           "/* The memory manager's RAM copy of its unit records (cpapp-b.bin 1.02, %#x on): %d words in %d records. */" % (cfg.ram("unit_records", 0) or unit_rec_base, len(sites), len(recs)),
            '#define DMM_DESIGN "%s"' % name,
            "/* the new unit size, and how many units of it must fit each parent record */",
            "static const u32 dmm_fit[2] = { %dU, %dU };" % (new_size, fit),
@@ -179,6 +200,12 @@ def regions(name, d):
         r = json.loads(LCD_REGIONS.read_text(encoding="utf8"))[name]
         return tuple((int(a, 16), int(b, 16)) for a, b in r["sites"]), tuple((int(a, 16), int(b, 16)) for a, b in r["guards"])
     r = {k: (int(a, 16), int(b, 16)) for k, (a, b) in d["regions_a_site_or_guard_may_lie_in"].items()}
+    if name == "keeprec_zve10m2_v1":
+        assert r["drvparam_vtable"] == (0xD5CE58, 0xD5CE88) and r["stock_ret0_stub"] == (0x136294, 0x136298) and r["drvparam_callsite"] == (0x921A78, 0x921A84)
+        return (r["drvparam_vtable"],), (r["stock_ret0_stub"], r["drvparam_callsite"])
+    if name == "novdpanic_zve10m2_v1":
+        assert r["vdseq_dbg_flag"] == (0x15FF164, 0x15FF174) and r["vdseq_check_code"] == (0x481BB8, 0x481C18)
+        return (r["vdseq_dbg_flag"],), (r["vdseq_check_code"],)
     assert r["size_table"] == (0x15FEE5C, 0x15FEEDC) and r["unit_count_setting"] == (0x15FF088, 0x15FF098)       # build/emu_size_table.py zve10m2_102
     if name == "outsz2560_zve10m2_v1":
         return (r["size_table"],), ()
@@ -220,11 +247,11 @@ if __name__ == "__main__":
     print("dmm header dmmwb_zve10m2_v1:", dmm_header())
     print("sites header ogsq_zve10m2_v1:", sites_header())
     print("sites header ogsqa_zve10m2_v1:", sites_header("ogsqa_zve10m2_v1"))
-    for n in ("outsz2560_zve10m2_v1", "og57cp_zve10m2_v1") + ((SCREEN,) if SCREEN else ()):
+    for n in ("outsz2560_zve10m2_v1", "og57cp_zve10m2_v1", "keeprec_zve10m2_v1", "novdpanic_zve10m2_v1") + ((SCREEN,) if SCREEN else ()):
         print("words header %s:" % n, words_header(n))
     try:
         import gen_zve10m2_write_mp as MP                # the main-processor headers (encoder side): the second half of this generator
     except ImportError:
         MP = None
-    if MP:
+    if MP and (MP.EX / "nflasha3/av-cam.bin").is_file() and (MP.EX / "nflasha15/lib/libmpr.so").is_file():
         MP.main()

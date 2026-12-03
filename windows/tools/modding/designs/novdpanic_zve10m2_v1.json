@@ -1,0 +1,54 @@
+{
+ "design": "novdpanic_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10M2 (ZV-E10 II), firmware 1.02",
+ "title": "Diagnostic-only: set bit 6 (0x40) of coprocessor .bss debug flag 0x015ff16e to bypass CAM_VD_SEQUENCE fault at 0x00481c16 (ZV-E10 II 1.02)",
+ "kind": "ram_words",
+ "artifact": "cpapp-b.bin 1.02 (ZV-E10M2), coprocessor .bss debug flag 0x015ff16e in word 0x015ff16c (RAM only; no instruction cache invalidation required)",
+ "artifact_sha256": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c",
+ "regions_a_site_or_guard_may_lie_in": {
+  "vdseq_dbg_flag": [
+   "0x15ff164",
+   "0x15ff174"
+  ],
+  "vdseq_check_code": [
+   "0x481bb8",
+   "0x481c18"
+  ]
+ },
+ "summary": {
+  "sites": 1,
+  "bytes": 4,
+  "guards": 4
+ },
+ "sites": [
+  {
+   "ram_address": "0x15ff16c",
+   "old": "00000000",
+   "new": "00004000",
+   "note": "coprocessor .bss debug flag byte 0x015ff16e ([0x015ff080 + 0xee]): set bit 6 (0x40) so 0x00481bf4 lsls r0, r0, #0x19; bmi #0x481c18 skips 0x00481c16 str r0, [r0]"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x15ff164",
+   "bytes": "0000000000000000",
+   "note": "8 zero bytes in .bss before 0x015ff16c"
+  },
+  {
+   "ram_address": "0x15ff170",
+   "bytes": "00000000",
+   "note": "4 zero bytes in .bss after 0x015ff16c"
+  },
+  {
+   "ram_address": "0x481bb8",
+   "bytes": "4ff28000c0f25f1090f8ee0010f0020f",
+   "note": "CAM_VD_SEQUENCE load of [0x015ff080 + 0xee] and bit-1 check"
+  },
+  {
+   "ram_address": "0x481bf0",
+   "bytes": "45f6b0254006c0f261150dd428680b28",
+   "note": "CAM_VD_SEQUENCE bit-6 check (lsls r0, r0, #0x19; bmi #0x481c18) before threshold check"
+  }
+ ]
+}
