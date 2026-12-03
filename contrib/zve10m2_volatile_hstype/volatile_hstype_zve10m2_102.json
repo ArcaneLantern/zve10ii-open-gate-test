@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "design": "volatile_hstype_zve10m2_102",
+  "build": "zve10m2_102",
+  "camera": "ZV-E10M2 (ZV-E10 II)",
+  "firmware": "1.02",
+  "version_txt": "33002_03.2025101101",
+  "title": "Volatile Movie-only HsTypeToIndex patch (idx=4 {5,7,2,4} 12bpp 8,928 B/line in Movie 4K; stock idx=1 {1,5,1,2} in Still; zero BKID 0x00030072 NVRAM writes)",
+  "status": "offline-verified volatile coprocessor .text RAM patch (Capstone + Unicorn ARM32/AArch64; zero camera/USB contact)",
+  "target_binary": "cpapp-b.bin",
+  "mechanism": "volatile coprocessor .text RAM patch via libJit/CT6 (ram_address = 0x108000 + file_off); cold boot or battery pull restores stock",
+  "persistent_writes": false,
+  "nvram_bkid_untouched": {
+    "bkid": "0x00030072",
+    "camshadow_block": "0x015ff080",
+    "word_address": "0x015ff090",
+    "reason": "0x015ff090 is non-volatile CamShadow backup data (BKID 0x00030072); setting it to 3 breaks Still mode (FATAL! Mode/GetInfo.cpp:0x4c0) and persists across battery pulls"
+  },
+  "artifact_sha256": {
+    "cpapp-b.bin": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c"
+  },
+  "cpapp_bounds": {
+    "load_base": "0x108000",
+    "file_size": "0x1094f68",
+    "ram_end": "0x119cf68",
+    "all_patches_in_cpapp": true
+  },
+  "patches": [
+    {
+      "id": "H1",
+      "binary": "cpapp-b.bin",
+      "function": "HsTypeToIndex (0x00483950..0x00483a1e)",
+      "file_off": "0x37b99c",
+      "ram_address": "0x0048399c",
+      "page": "0x00483000",
+      "length": 4,
+      "old": "0221002c",
+      "new": "0421002c",
+      "code": true,
+      "old_asm": "movs r1, #2; cmp r4, #0",
+      "new_asm": "movs r1, #4; cmp r4, #0",
+      "note": "In HsTypeToIndex r6 in {2,3} (4K) path: default unit count r1=2 -> r1=4 for Movie 4K (r0==1), returning idx=4 ({5,7,2,4} -> 12 bpp 8,928 B/line in RcResize 0x00505fb4). Still mode (r0==0) still executes 0x004839a4 (cmp r0, #0; it eq; moveq r1, r2) with r2=2, returning stock idx=1 ({1,5,1,2}) without hitting FATAL Mode/GetInfo.cpp:0x4c0."
+    }
+  ],
+  "guards": [
+    {
+      "id": "G1",
+      "binary": "cpapp-b.bin",
+      "kind": "code_anchor",
+      "file_off": "0x37b950",
+      "ram_address": "0x00483950",
+      "page": "0x00483000",
+      "length": 16,
+      "bytes": "f0b503af4df804bd0e46b9681c461546",
+      "note": "HsTypeToIndex prologue (0x00483950..0x00483960)"
+    },
+    {
+      "id": "G2",
+      "binary": "cpapp-b.bin",
+      "kind": "code_anchor",
+      "file_off": "0x37b98c",
+      "ram_address": "0x0048398c",
+      "page": "0x00483000",
+      "length": 16,
+      "bytes": "04210ce00121062d08bf022107e00222",
+      "note": "HsTypeToIndex 16B anchor immediately before H1 (0x0048398c..0x0048399c)"
+    },
+    {
+      "id": "G3",
+      "binary": "cpapp-b.bin",
+      "kind": "code_anchor",
+      "file_off": "0x37b9a0",
+      "ram_address": "0x004839a0",
+      "page": "0x00483000",
+      "length": 16,
+      "bytes": "18bf0421002808bf11464ff28002c0f2",
+      "note": "HsTypeToIndex 16B anchor immediately after H1 (0x004839a0..0x004839b0, includes r0==0 Still guard and movw/movt 0x015ff080)"
+    },
+    {
+      "id": "G4",
+      "binary": "cpapp-b.bin",
+      "kind": "code_anchor",
+      "file_off": "0x37b9c4",
+      "ram_address": "0x004839c4",
+      "page": "0x00483000",
+      "length": 16,
+      "bytes": "012804d1481e022807d203201de00129",
+      "note": "HsTypeToIndex 16B Movie/Still index dispatch anchor (0x004839c4..0x004839d4)"
+    },
+    {
+      "id": "NG1",
+      "kind": "nvram_guard",
+      "ram_address": "0x015ff088",
+      "page": "0x015ff000",
+      "length": 8,
+      "bytes": "0000000000000000",
+      "note": "CamShadow 0x015ff080+0x08 neighbor zeros"
+    },
+    {
+      "id": "NG2",
+      "kind": "nvram_guard",
+      "ram_address": "0x015ff090",
+      "page": "0x015ff000",
+      "length": 4,
+      "bytes": "00000000",
+      "note": "Confirms BKID 0x00030072 CamShadow word at 0x015ff090 == 0x00000000 is untouched stock"
+    },
+    {
+      "id": "NG3",
+      "kind": "nvram_guard",
+      "ram_address": "0x015ff094",
+      "page": "0x015ff000",
+      "length": 4,
+      "bytes": "00000000",
+      "note": "CamShadow 0x015ff080+0x14 neighbor zeros"
+    }
+  ]
+}
