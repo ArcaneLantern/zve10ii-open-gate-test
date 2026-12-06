@@ -112,9 +112,37 @@ WRITE_STEPS = {
             "apply novdpanic_zve10m2_v1 (diagnostic-only: set bit 6 of .bss debug flag 0x015ff16e to bypass CAM_VD_SEQUENCE fault at 0x00481c16)"),
     "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
             "put back novdpanic_zve10m2_v1"),
+    # Unlock Focus Magnifier during Bright Monitoring (brightmag_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE):
+    # Clears ZV-E10 II (PRODUCT_MODEL_NE, model_idx=3) table entry 0x3290a8c (1 -> 0) in appFw.so PT_LOAD[0] (6 guards).
+    "G36": ("libJit_zve10m2_G36.so", "df23fbfc0a06e0f69de7e12035207a2df3e1478c7b43411a04e5bee2838a9f1a",
+            "check (read-only) brightmag_zve10m2_v1: table entry 0x3290a8c + 6 guards in appFw.so; nothing is written"),
+    "G37": ("libJit_zve10m2_G37.so", "a545c98ab4553293e1fb80cf470444bd8b10f50c96e1f94029f2df12a59329a2",
+            "apply brightmag_zve10m2_v1 (unlock Focus Magnifier during Bright Monitoring in appFw.so; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "G38": ("libJit_zve10m2_G38.so", "4d1b9eb523b7f0578a7d61ef2f3879c2d6f39cefd7f702fae7bae72afc160bb8",
+            "put back brightmag_zve10m2_v1 (restores stock Bright Monitoring focus-magnifier exclusion at 0x3290a8c in appFw.so)"),
+    # Video Noise Reduction Off suite (nroff_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE):
+    # All sites & guards strictly in cpapp-b.bin .text (< 0xbc4000; never touches .rodata or .bss).
+    "V16": ("libJit_zve10m2_V16.so", "33d49264857a5e59bcb203cbedee60526b45ccc0c0181ebe73668de8bf6663b9",
+            "apply nrvoff_zve10m2_v1 (temporal 3DNR bypass -> CamNrv mode 1 at 0x480ea4 in cpapp-b.bin .text)"),
+    "V17": ("libJit_zve10m2_V17.so", "40f4c237c20fef17e343ecf3eecff4aaf1dbcfc0e545581e07108739503c91d7",
+            "put back nrvoff_zve10m2_v1"),
+    "Y16": ("libJit_zve10m2_Y16.so", "983664c3ea1f43f45ceb30e8796325a8cc1bf6acd7aaf528bbb41190b45215a3",
+            "apply nrsoff_zve10m2_v1 (spatial NR bypass at 0x342e34 in cpapp-b.bin .text)"),
+    "Y17": ("libJit_zve10m2_Y17.so", "7b5ecc532443f6219671438a4d71058fcb86a8d6709bfb9698a7dcef23eac3ac",
+            "put back nrsoff_zve10m2_v1"),
+    "H16": ("libJit_zve10m2_H16.so", "8b86f8f73a9d90fd0d47daabeb5f8c8ef6908ac18eca8965026845ebcd045901",
+            "apply lim28off_zve10m2_v1 (high-ISO LIM28 spatial clamping bypass at 0x34db0c in cpapp-b.bin .text)"),
+    "H17": ("libJit_zve10m2_H17.so", "771e2fe9b62129491c9b73edbb07e0528e979ef86f10c20e88a53f9e3082c58d",
+            "put back lim28off_zve10m2_v1"),
+    "Z16": ("libJit_zve10m2_Z16.so", "3a50481a884a5c834acf8ba8cb40eb45c2ffc5e44d27dde939be683353788fe4",
+            "apply nrslim28off_zve10m2_v1 (spatial NR + high-ISO LIM28 bypass in cpapp-b.bin .text)"),
+    "Z17": ("libJit_zve10m2_Z17.so", "f2cf0f3cc1ec7ffea7259981bf2587693eb2569e8e4b01e5258053e43ec13274",
+            "put back nrslim28off_zve10m2_v1"),
 }
+READ_ONLY_STEPS = ("G36",)                       # in WRITE_STEPS for the pins and session flow, but writes nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800}[k[0]] + int(k[1:])
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "G": 3900,
+                   "V": 4100, "Y": 4200, "H": 4300, "Z": 4400}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)
@@ -142,11 +170,15 @@ def write_result(data):
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
+    verdict = pick("== level 36 verdict: ")
+    if WHICH in READ_ONLY_STEPS:                    # level 36: its verdict line is the outcome (READY: stock; APPLIED: the design's bytes)
+        outcome = verdict.split(": ")[1] if verdict else "UNKNOWN"
+    good = ("READY", "APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in good,
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
                    "timing_variant": variant, "problem_lines": problems}}
 
 
@@ -456,6 +488,13 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model ZV-E10 II: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_zve10m2/emu_zve10m2_write.py; here only the session flow is simulated
+        if WHICH in ("G36", "G37", "G38"):
+            verb = {"36": "check (read-only)", "37": "apply", "38": "put back"}[WHICH[1:]]
+            head = "readcheck 1 level %s\neuid 0\n== level %s: %s the sites of brightmag_zve10m2_v1 in appFw.so\n" % (
+                WHICH[1:], WHICH[1:], verb)
+            tail = ("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n" if WHICH in READ_ONLY_STEPS
+                    else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if WHICH[1:] == "37" else "put back"))
+            return (head + tail + "== done, bytes written before this line: 0\n").encode(), "canned"
         text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
         return text.encode(), "canned"
     try:
@@ -511,7 +550,7 @@ def selftest(lib):
     check(lp not in sim.fs and sim.loads == 1, "normal run: the library was loaded once and is gone afterwards")
     f = r.get("result", {}).get("s3", {})
     if WHICH in WRITE_STEPS:
-        check(f.get("ok") and r["result"]["header_ok"], "normal run: the step's result is read as DONE")
+        check(f.get("ok") and r["result"]["header_ok"], "normal run: the step's result is read as %s" % ("READY" if WHICH in READ_ONLY_STEPS else "DONE"))
     else:
         check(f.get("ready") and not f.get("identity_differs"), "normal run: the %s helper reports a stock 1.02 camera as READY" % sim.how)
         check(f.get("panel") == {"rear": 3, "second": 0}, "normal run: the panel-type line is read (rear 3 = 3:2 on the model)")
@@ -699,7 +738,7 @@ def main():
     ap.add_argument("--firmware-shown")
     ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (%s): it changes the running camera's memory" % ", ".join(WRITE_STEPS))
     a = ap.parse_args()
-    if a.which in WRITE_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
+    if a.which in WRITE_STEPS and a.which not in READ_ONLY_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
         raise SystemExit("%s is a write step: %s. It needs --writes-memory as well. Use zve10m2_apply.py. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
     if a.remove_library:
         if not re.fullmatch(r"[0-9a-fA-F]{64}", a.remove_library):
@@ -745,7 +784,7 @@ def main():
             lr = out.get("leftover_removed")
             if lr:
                 print("A library an earlier session had left on the camera (%s) was %s." % (lr["name"], "deleted first" if lr["gone"] else "NOT deleted: it is still there"))
-            if a.which in WRITE_STEPS:
+            if a.which in WRITE_STEPS and a.which not in READ_ONLY_STEPS:
                 print("This was a WRITE step. A cold boot (battery out for 10 seconds) undoes everything written. Whether the power switch alone does on the ZV-E10 II is not known (on the A7 IV it does not, on the A7S III it does): keep the camera on between steps.")
             else:
                 print("Nothing on the camera was changed. Unplug and replug the USB cable before another run; a cold boot (battery out) clears the result file.")

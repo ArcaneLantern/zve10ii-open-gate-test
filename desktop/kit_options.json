@@ -33,13 +33,50 @@
    ],
    "default": false,
    "text": "After apply or screen: one more read-only session in Movie (unplug, set Movie, plug in again). It reads the logs that show whether the camera restarted by itself (a restart can be quick and easy to miss). The tests always end with it."
+  },
+  {
+   "name": "Focus Magnifier during Bright Monitoring",
+   "args": [
+    "--bright-mag"
+   ],
+   "default": false,
+   "text": "With apply/apply57: add G37 (brightmag_zve10m2_v1), unlocking Focus Magnifier during Bright Monitoring (0x3290a8c in appFw.so). With putback/putback57: put back G38 first. OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Temporal NR off (3DNR)",
+   "args": [
+    "--nrv-off"
+   ],
+   "default": false,
+   "text": "Combine temporal 3DNR bypass (V16/V17, nrvoff_zve10m2_v1) with apply/apply57/putback/putback57 or nr-off/nr-putback. OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Spatial NR off (CamNrs)",
+   "args": [
+    "--nrs-off"
+   ],
+   "default": false,
+   "text": "Combine spatial NR bypass (Y16/Y17 nrsoff_zve10m2_v1, or Z16/Z17 with --lim28-off) with apply/apply57/putback/putback57 or nr-off/nr-putback. OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "High-ISO limiter off (LIM28)",
+   "args": [
+    "--lim28-off"
+   ],
+   "default": false,
+   "text": "Combine high-ISO LIM28 spatial clamping bypass (H16/H17 lim28off_zve10m2_v1, or Z16/Z17 with --nrs-off) with apply/apply57/putback/putback57 or nr-off/nr-putback. OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
   }
  ],
  "extra": [
   "--no-screen",
   "--no-meta",
   "--a6700-window",
-  "--dsq-menu"
+  "--dsq-menu",
+  "--bright-mag",
+  "--nr-off",
+  "--nrv-off",
+  "--nrs-off",
+  "--lim28-off"
  ],
  "modes": [
   {
@@ -190,6 +227,59 @@
     "--movie-check"
    ],
    "text": "DIAGNOSTIC 2, NOT A STATE TO SHOOT WITH AND NOT MEANT TO RECORD: diagnostic 1 plus the output size 3840x2560 (L13 + L5 + L16), WITHOUT the encoder step, then one read-only session. Expected, and the correct result: a steady picture, and a recording that STOPS BY ITSELF AFTER ABOUT A SECOND (the encoder is still set for 2,160 rows)."
+  },
+  {
+   "name": "Bright Monitoring Focus Magnifier (offline-emulated)",
+   "args": [
+    "brightmag"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Standalone RAM-only step G37 (brightmag_zve10m2_v1): unlocks Focus Magnifier during Bright Monitoring by clearing 0x3290a8c in appFw.so (6 guards). Cold boot (battery out 10s) restores stock."
+  },
+  {
+   "name": "Put back Bright Monitoring Focus Magnifier",
+   "args": [
+    "brightmag-putback"
+   ],
+   "text": "Put back brightmag_zve10m2_v1 (G38): restores stock Bright Monitoring focus-magnifier exclusion at 0x3290a8c in appFw.so."
+  },
+  {
+   "name": "Bright Monitoring Focus Magnifier check",
+   "args": [
+    "brightmag-check"
+   ],
+   "text": "Read-only (G36, brightmag_zve10m2_v1): report whether 0x3290a8c and 6 guards in appFw.so hold stock or applied bytes."
+  },
+  {
+   "name": "Noise reduction off (temporal + spatial)",
+   "args": [
+    "nr-off"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Disable temporal 3DNR (V16) and spatial NR (Y16) in cpapp-b.bin (< 0xbc4000). Standalone or with apply/apply57."
+  },
+  {
+   "name": "Put back noise reduction (temporal + spatial)",
+   "args": [
+    "nr-putback"
+   ],
+   "text": "Put temporal 3DNR and spatial NR back to stock (Y17, V17)."
+  },
+  {
+   "name": "Noise reduction off (temporal + spatial + LIM28)",
+   "args": [
+    "nr-off",
+    "--nr-off",
+    "--lim28-off"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Disable temporal 3DNR (V16), spatial NR and high-ISO LIM28 limiter (Z16) in cpapp-b.bin (< 0xbc4000)."
+  },
+  {
+   "name": "Put back noise reduction (temporal + spatial + LIM28)",
+   "args": [
+    "nr-putback",
+    "--nr-off",
+    "--lim28-off"
+   ],
+   "text": "Put temporal 3DNR, spatial NR and high-ISO LIM28 limiter back to stock (Z17, V17)."
   }
  ]
 }

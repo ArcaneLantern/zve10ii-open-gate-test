@@ -93,8 +93,33 @@ FIRMWARE = zve10m2_run.FIRMWARE
 STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "L14"), "screen": ("S16",), "screen-putback": ("S17",),
          "test1": ("L13", "L5"), "test2": ("L13", "L5", "L16"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
-         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14")}
+         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
+         # Focus Magnifier during Bright Monitoring (brightmag_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "brightmag": ("G37",), "brightmag-putback": ("G38",), "brightmag-check": ("G36",),
+         # Video Noise Reduction Off suite (nroff_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
+WHOLE = APPLY_SETS + PUTBACK_SETS
+BRIGHTMAG = ("brightmag", "brightmag-putback", "brightmag-check")
+NR_STATES = ("nr-off", "nr-putback")
+BRIGHTMAG_NOTES = [
+    "Focus Magnifier enabled during Bright Monitoring (ZV-E10 II model_idx=3 table entry 0x3290a8c + 6 guards in appFw.so; G37).",
+    "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. A cold boot (battery out for 10 seconds) restores stock.",
+]
+NR_NOTES = [
+    "Video NR Off levers in cpapp-b.bin .text (< 0xbc4000): temporal 3DNR (V16/V17), spatial NR (Y16/Y17), LIM28 (H16/H17), spatial+LIM28 (Z16/Z17).",
+    "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. A cold boot (battery out for 10 seconds) restores stock.",
+]
+
+
+def nr_steps(applying, nr_off, nrv_off, nrs_off, lim28_off, standalone=False):
+    """Noise-reduction steps in apply (16) or put-back (17, reversed) order; spatial + LIM28 share Z16/Z17."""
+    any_flag = nr_off or nrv_off or nrs_off or lim28_off
+    nrv = nrv_off or nr_off or (standalone and not any_flag)
+    nrs = nrs_off or nr_off or (standalone and not any_flag)
+    lim = lim28_off
+    seq = (("V16",) if nrv else ()) + (("Z16",) if (nrs and lim) else ("Y16",) if nrs else ("H16",) if lim else ())
+    return seq if applying else tuple(k[:-2] + "17" for k in reversed(seq))
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
 TESTS = ("test1", "test2")
@@ -432,12 +457,20 @@ def plan(a):
             steps = ("P17",) + steps
         else:
             steps = steps + ("P16",)
+    if getattr(a, "bright_mag", False) and a.what in WHOLE:
+        steps = steps + STEPS["brightmag"] if a.what in APPLY_SETS else STEPS["brightmag-putback"] + steps
+    any_nr = getattr(a, "nr_off", False) or getattr(a, "nrv_off", False) or getattr(a, "nrs_off", False) or getattr(a, "lim28_off", False)
+    if a.what in NR_STATES:
+        steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
+    elif any_nr and a.what in WHOLE:
+        extra_nr = nr_steps(a.what in APPLY_SETS, a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=False)
+        steps = steps + extra_nr if a.what in APPLY_SETS else extra_nr + steps
     return steps
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=sorted(STEPS))
+    ap.add_argument("what", nargs="?", choices=sorted(STEPS))
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
     ap.add_argument("--no-screen", action="store_true", help="with an apply or putback: without the screen step")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, and the whole run as ONE simulated session; nothing is sent")
@@ -454,7 +487,30 @@ def main():
                                                                 "to keep stored_records intact across drive-mode switches")
     ap.add_argument("--no-vdseq-panic", action="store_true", help="DIAGNOSTIC ONLY, with apply, apply57, their putbacks or a test: P16 appended (P17 prepended on putback) "
                                                                   "to set bit 6 of .bss debug flag 0x015ff16e and bypass CAM_VD_SEQUENCE fault 0x00481c16")
+    ap.add_argument("--bright-mag", action="store_true", help="with apply/apply57: unlock Focus Magnifier during Bright Monitoring (G37, brightmag_zve10m2_v1); "
+                                                              "with putback/putback57: put it back first (G38)")
+    ap.add_argument("--brightmag-only", action="store_true", help="apply only the Bright Monitoring Focus Magnifier step (G37; standalone or on top of an open-gate state)")
+    ap.add_argument("--brightmag-putback", action="store_true", help="put back only the Bright Monitoring Focus Magnifier step (G38)")
+    ap.add_argument("--nr-off", action="store_true", help="disable temporal 3DNR (V16/V17) and spatial NR (Y16/Y17) in video")
+    ap.add_argument("--nrv-off", action="store_true", help="disable temporal 3DNR (V16/V17) in video")
+    ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
+    ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial clamping (H16/H17, or Z16/Z17 with --nrs-off/--nr-off)")
     a = ap.parse_args()
+    if a.brightmag_only and a.brightmag_putback:
+        raise SystemExit("--brightmag-only and --brightmag-putback do not go together. Nothing was sent.")
+    if a.brightmag_only or a.brightmag_putback:
+        alone = "brightmag" if a.brightmag_only else "brightmag-putback"
+        if a.what not in (None, alone):
+            raise SystemExit("--%s runs the Bright Monitoring step alone: it does not go with %s (use --bright-mag with apply or putback). Nothing was sent."
+                             % ("brightmag-only" if a.brightmag_only else "brightmag-putback", a.what))
+        a.what = alone
+    if a.what is None:
+        ap.error("say what to run: one of %s, or --brightmag-only / --brightmag-putback" % ", ".join(sorted(STEPS)))
+    if a.bright_mag and a.what not in WHOLE + ("brightmag", "brightmag-putback"):
+        raise SystemExit("--bright-mag goes with apply, apply57, putback or putback57 (alone: brightmag / brightmag-putback). Nothing was sent.")
+    any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
+    if any_nr and a.what not in WHOLE + NR_STATES:
+        raise SystemExit("NR flags (--nr-off/--nrv-off/--nrs-off/--lim28-off) go with apply, apply57, putback, putback57, nr-off or nr-putback. Nothing was sent.")
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     steps = plan(a)
@@ -475,6 +531,12 @@ def main():
                                                  + (" and reads rear panel type 3 (3:2: the screen step)" if "S16" in steps else ""), zve10m2_run.PINS["check"][1][:16]))
     for n, k in enumerate(steps, 1):
         say("  %d. %s  %s  (library %s...)" % (n, k, zve10m2_run.WRITE_STEPS[k][2], zve10m2_run.WRITE_STEPS[k][1][:16]))
+    if a.what == "brightmag" or (a.bright_mag and a.what in APPLY_SETS):
+        for line in BRIGHTMAG_NOTES:
+            say("     " + line)
+    if a.what == "nr-off" or (any_nr and a.what in APPLY_SETS):
+        for line in NR_NOTES:
+            say("     " + line)
     if movie:
         say("  then one read-only session (dump) on MOVIE: the sensor's window and the panel type for the first ZV-E10 II results. Nothing is written in it.")
     elif a.movie_check:
@@ -505,7 +567,10 @@ def main():
             if not pok:
                 raise SystemExit("The newest saved read-only check (%s): %s. Nothing was sent." % (chk[0], ptext))
     say()
-    say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what == "brightmag-check":
+        say("This only READS: G36 reports what the Bright Monitoring site and 6 guards in appFw.so hold now. Nothing is written.")
+    else:
+        say("This WRITES into the running camera's memory (not its firmware, not its settings).")
     say("NOT YET RUN ON A ZV-E10 II. Every site was compared with the 1.02 update's files and each step was emulated, but these libraries")
     say("  have not run on this camera. Its sensor family records open gate on FX30s with the same window. A restart is possible and harmless")
     say("  (the patch is gone after it). Each step writes nothing unless its bytes are exactly the stock bytes.")
@@ -515,6 +580,12 @@ def main():
     elif a.what == "apply57":
         say("apply57 is the 5.76K state (5760x3840 files at 24p, or 25p on PAL, 300 Mbps, no B frames). It cannot follow apply: put that back first,")
         say("  or cold boot. 5.76K clips are not set up to play in the camera: do NOT open playback while it is applied (check them on a computer).")
+    elif a.what in BRIGHTMAG:
+        say("brightmag_zve10m2_v1 is OFFLINE-EMULATED ONLY (not yet run on physical hardware). Independent of open-gate steps; modifies")
+        say("  only appFw.so in RAM (Focus Magnifier during Bright Monitoring).")
+    elif a.what in NR_STATES:
+        say("nroff_zve10m2_v1 is OFFLINE-EMULATED ONLY (not yet run on physical hardware). Independent of open-gate steps; modifies")
+        say("  only cpapp-b.bin .text (< 0xbc4000) in coprocessor RAM.")
     elif not applying:
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:
@@ -534,7 +605,7 @@ def main():
         say("Before you go on: a charged battery, and the camera in %s." % STILL)
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    if input("Type YES to %s: " % ("run the read-only check" if a.what == "brightmag-check" else "write to the camera's memory")).strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, oplan, FIRMWARE, applying)
@@ -580,6 +651,13 @@ def main():
         say("Keep stored records (R16): drvparam vtable slot +0x10 (0x00d5ce68) points to stock movs r0, #0; bx lr (0x00136295) so mode switches preserve L5 / W5 stored_records.")
     if "P16" in steps:
         say("Diagnostic-only (--no-vdseq-panic, P16): .bss debug flag 0x015ff16e bit 6 (0x40) is set to bypass the CAM_VD_SEQUENCE fault at 0x00481c16; use only for diagnostics.")
+    if "G37" in steps:
+        say("The Bright Monitoring Focus Magnifier step (G37, brightmag_zve10m2_v1) is applied: OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+    if "G38" in steps:
+        say("The Bright Monitoring Focus Magnifier step (G38, brightmag_zve10m2_v1) is put back: stock exclusion at 0x3290a8c restored.")
+    if a.what == "brightmag-check":
+        f = step_outcome()[1] or {}
+        say("The Bright Monitoring Focus Magnifier site: %s." % (f.get("outcome_line") or "see the lines above"))
     if closing:
         if not movie:
             say(">>> Unplug USB, set %s, then run dump_info on Movie (after a restart too)." % MOVIE)

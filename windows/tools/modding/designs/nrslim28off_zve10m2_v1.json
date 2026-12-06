@@ -1,0 +1,47 @@
+{
+ "design": "nrslim28off_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ILCE-ZV-E10M2 (ZV-E10 II), firmware 1.02",
+ "kind": "ram_words",
+ "title": "Spatial NR (CAMNRS) + high-ISO LIM28 bypass together in video",
+ "artifact_sha256": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c",
+ "generated_by": "windows/tools/modding/zve10m2/build_nroff_zve10m2.py",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "sites": [
+  {
+   "ram_address": "0x342e34",
+   "old": "41b10229",
+   "new": "f6e70229",
+   "what": "CAMNRS::job_YC_CalcParam: cbz r1,#0x342e48; cmp r1,#2 -> b #0x342e24; cmp r1,#2 (forces spatial NR zero output)"
+  },
+  {
+   "ram_address": "0x34db0c",
+   "old": "012802d1",
+   "new": "012800bf",
+   "what": "LIM28_ONOFF clamp gate: cmp r0,#1; bne #0x34db16 -> cmp r0,#1; nop (forces *r8 = 0)"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x342e24",
+   "bytes": "7082c6e90000b060d5e0069991f89111",
+   "what": "CAMNRS::job_YC_CalcParam pre-site zero-output block & [r1, #0x191] guard"
+  },
+  {
+   "ram_address": "0x342e38",
+   "bytes": "06d00129f2d00ff6e46094f3b9f5c8e0",
+   "what": "CAMNRS::job_YC_CalcParam post-site branch guard"
+  },
+  {
+   "ram_address": "0x34dafc",
+   "bytes": "65e70020c8f800000020039093f89301",
+   "what": "LIM28 pre-site [r3, #0x193] load guard"
+  },
+  {
+   "ram_address": "0x34db10",
+   "bytes": "0020c8f8000093f89a01012802d10020",
+   "what": "LIM28 post-site zero store & adjacent #0x19a guard"
+  }
+ ],
+ "restore": "put back (Z17), or cold boot (battery out for 10 seconds)"
+}
