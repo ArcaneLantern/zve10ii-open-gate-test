@@ -1,0 +1,31 @@
+{
+ "design": "lim28off_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ILCE-ZV-E10M2 (ZV-E10 II), firmware 1.02",
+ "kind": "ram_words",
+ "title": "High-ISO LIM28 spatial clamping limiter bypass in video",
+ "artifact_sha256": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c",
+ "generated_by": "windows/tools/modding/zve10m2/build_nroff_zve10m2.py",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "sites": [
+  {
+   "ram_address": "0x34db0c",
+   "old": "012802d1",
+   "new": "012800bf",
+   "what": "LIM28_ONOFF clamp gate: cmp r0,#1; bne #0x34db16 -> cmp r0,#1; nop (forces *r8 = 0)"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x34dafc",
+   "bytes": "65e70020c8f800000020039093f89301",
+   "what": "LIM28 pre-site [r3, #0x193] load guard"
+  },
+  {
+   "ram_address": "0x34db10",
+   "bytes": "0020c8f8000093f89a01012802d10020",
+   "what": "LIM28 post-site zero store & adjacent #0x19a guard"
+  }
+ ],
+ "restore": "put back (H17), or cold boot (battery out for 10 seconds)"
+}
