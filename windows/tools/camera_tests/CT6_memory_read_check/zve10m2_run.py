@@ -112,9 +112,18 @@ WRITE_STEPS = {
             "apply novdpanic_zve10m2_v1 (diagnostic-only: set bit 6 of .bss debug flag 0x015ff16e to bypass CAM_VD_SEQUENCE fault at 0x00481c16)"),
     "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
             "put back novdpanic_zve10m2_v1"),
+    # Dynamic open-gate DDX BASE (0x8000) lookup fix (ddxbase_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE): levels 16/17.
+    "D16": ("libJit_zve10m2_ddx16.so", "2bbbb6c64f9b62a4bf418f6c3104e5883d537c72fe77bf4bb36cdf6195be044c",
+            "write the ddxbase_zve10m2_v1 Thumb-2 cave into cpapp-b.bin RAM at 0xbc3f40..0xbc3fe4 (< 0xbc4000; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "D17": ("libJit_zve10m2_ddx17.so", "7dda20cf10ead84bbee1051b0a1e4dae9b6c6b1d4cfd9d627f9dcfdba0256f65",
+            "zero the ddxbase_zve10m2_v1 Thumb-2 cave in cpapp-b.bin RAM (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "E16": ("libJit_zve10m2_ddxc16.so", "e6356eb2a4c6b7dbc8d73441f497ecee4e7002284de2ab7d73c026b63b2f1154",
+            "commit ddxbase_zve10m2_v1 live hook in cpapp-b.bin RAM at 0x8649c4 (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "E17": ("libJit_zve10m2_ddxc17.so", "238ce9b96f02d4686b537e1fb42b4cf1567e17bdb1687f8124043342136baea1",
+            "put back ddxbase_zve10m2_v1 live hook in cpapp-b.bin RAM at 0x8649c4 (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800}[k[0]] + int(k[1:])
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "D": 3200, "E": 3300}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)

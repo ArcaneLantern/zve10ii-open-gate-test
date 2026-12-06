@@ -190,6 +190,20 @@
     "--movie-check"
    ],
    "text": "DIAGNOSTIC 2, NOT A STATE TO SHOOT WITH AND NOT MEANT TO RECORD: diagnostic 1 plus the output size 3840x2560 (L13 + L5 + L16), WITHOUT the encoder step, then one read-only session. Expected, and the correct result: a steady picture, and a recording that STOPS BY ITSELF AFTER ABOUT A SECOND (the encoder is still set for 2,160 rows)."
+  },
+  {
+   "name": "Ddxbase apply",
+   "args": [
+    "ddxbase"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. ddxbase_zve10m2_v1: dynamic open-gate DDX BASE (0x8000) lookup fix in cpapp-b.bin RAM (D16 cave 0xbc3f40..0xbc3fe4 < 0xbc4000 + E16 commit 0x8649c4)."
+  },
+  {
+   "name": "Ddxbase putback",
+   "args": [
+    "ddxbase-putback"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Put back ddxbase_zve10m2_v1 (E17 unhook 0x8649c4, then D17 zero cave)."
   }
  ]
 }
