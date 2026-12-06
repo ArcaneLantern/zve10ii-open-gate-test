@@ -143,6 +143,13 @@ WRITE_STEPS = {
             "apply xml3x2_zve10m2_v1 (84B NrtMetaWrapper::Init cave at 0x67128 + Long-GOP AVC level 0x1fd250 in libmpr.so)"),
     "X20": ("libJit_zve10m2_xml20.so", "e57674f48b648851a18b2a030158e9be790e0c6bfad884e663c5e879e4410803",
             "put back xml3x2_zve10m2_v1"),
+    # Tiered safe V30/V60 card-speed cap <= 400 Mbps (cardspeed400_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE): levels 36/37/38.
+    "c36": ("libJit_zve10m2_cs400_36.so", "dbac9360fe872db54a4758e60b7aaf9450246691c5314921df5472bed73b0c20",
+            "check cardspeed400_zve10m2_v1 (read-only: RateCheck::GetMediaTransferRateInh + Normal_AVC_Intra_{4K,FHD})"),
+    "c37": ("libJit_zve10m2_cs400_37.so", "b00f28be041aa0306d6ad27787e0d1ddfd99448da7002521a127491ab8253720",
+            "apply cardspeed400_zve10m2_v1 (allow V30/V60 <= 400 Mbps in libmpr.so; 500M-600M remain blocked)"),
+    "c38": ("libJit_zve10m2_cs400_38.so", "c3305a157be823b354ef9f38f9728162875b3d6f34f83a661414e62efaae5224",
+            "put back cardspeed400_zve10m2_v1"),
 }
 # 2026-12-23, THE SAVED 5.7K SETTING. Until kit 0.4 the step K16 set byte 0x15ff090 to 3 (how many scaler units the camera uses). The camera saves that byte at a
 # switch-off (item 0x30072) and loads it at every start, so it outlived a battery pull, and with 3 the rule that reads it (0x483950) ends in its FATAL for modes
@@ -152,7 +159,7 @@ WRITE_STEPS["UC16"] = ("libJit_zve10m2_UC16.so", "6c8ed0a93478e1b22c98b6a76edd4d
                        "the saved scaler unit-count setting back to the camera's own 0, if a kit before 0.4 left it at 3 (units0_zve10m2_v1)")
 WITHDRAWN = {"P16": "it turned the camera's restart into a freeze (issues 3 and 14), and the camera saves the flag it sets (issue 7)"}      # never sent again: main()
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "D": 3200, "E": 3300, "X": 3100}[k[0]] + int(k[1:])
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "D": 3200, "E": 3300, "X": 3100, "c": 3800}[k[0]] + int(k[1:])
                for k in WRITE_STEPS if k != "UC16"})
 LEVELS["UC16"] = 2616
 
@@ -188,15 +195,16 @@ def write_result(data):
     text = data.decode("utf8", "replace")
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
-    outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
+    verdict = next((ln for ln in lines if ln.startswith("== level ") and " verdict: " in ln), None)
+    outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % step_level(WHICH)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
                    "timing_variant": variant, "problem_lines": problems}}
 
 
