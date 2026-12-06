@@ -1,0 +1,82 @@
+{
+ "schema_version": 1,
+ "design": "brightmag_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10M2 (ZV-E10 II), firmware 1.02",
+ "title": "Unlock Focus Magnifier during Bright Monitoring (volatile RAM)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "target_library": "appFw.so",
+ "persistent_writes": false,
+ "artifact_sha256": {
+  "appFw.so": "bf000e13f33109cfd09152777480de196bc6dd7a25c8d2e9d5c3e6829dc23d92"
+ },
+ "patches": [
+  {
+   "id": "FM-bright-mag",
+   "binary": "appFw.so",
+   "kind": "FM-rodata",
+   "function": "feature_manager::exclusive_focus_mag_during_bright_monitoring",
+   "getter_va": "0x1755fc8",
+   "caller_va": "0x1a6b00c",
+   "model_idx": 3,
+   "table_va": "0x3290a80",
+   "file_off": "0x3290a8c",
+   "va": "0x3290a8c",
+   "length": 4,
+   "old": "01000000",
+   "new": "00000000",
+   "note": "Clear table[model_idx=3] (1 -> 0) so caller at 0x1a6b00c skips Bright Monitoring exclusion and opens Focus Magnifier directly."
+  }
+ ],
+ "guards": [
+  {
+   "binary": "appFw.so",
+   "file_off": "0x0",
+   "va": "0x0",
+   "length": 16,
+   "bytes": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1755fc8",
+   "va": "0x1755fc8",
+   "length": 16,
+   "bytes": "40cd019001b883b9c0d900f000002a91",
+   "note": "feature_manager::exclusive_focus_mag_during_bright_monitoring getter"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1a6b00c",
+   "va": "0x1a6b00c",
+   "length": 16,
+   "bytes": "efabf39780000035e00314aaedfcff97",
+   "note": "Focus Magnifier caller decision sequence"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x17556d0",
+   "va": "0x17556d0",
+   "length": 16,
+   "bytes": "61008052fbffff1781008052f9ffff17",
+   "note": "feature_manager::update_product_model NE (model_idx=3) branch"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3290a7c",
+   "va": "0x3290a7c",
+   "length": 16,
+   "bytes": "00000000000000000100000001000000",
+   "note": "pre-site 16B .rodata guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3290a90",
+   "va": "0x3290a90",
+   "length": 16,
+   "bytes": "00000000000000000000000000000000",
+   "note": "post-site 16B .rodata guard"
+  }
+ ],
+ "build_id": "7dfc9f6c6882d44fe4b9e1e1a9f7980f"
+}
