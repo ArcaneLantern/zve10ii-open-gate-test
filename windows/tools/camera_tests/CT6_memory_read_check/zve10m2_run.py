@@ -150,6 +150,13 @@ WRITE_STEPS = {
             "apply cardspeed400_zve10m2_v1 (allow V30/V60 <= 400 Mbps in libmpr.so; 500M-600M remain blocked)"),
     "c38": ("libJit_zve10m2_cs400_38.so", "c3305a157be823b354ef9f38f9728162875b3d6f34f83a661414e62efaae5224",
             "put back cardspeed400_zve10m2_v1"),
+    # Third-party battery % display + caution #0x41b bypass (battpct_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE): levels 36/37/38.
+    "j36": ("libJit_zve10m2_batt_36.so", "dda5f5d491735b8f696d042b755f4f2e575f574ea4da6da0dbb5060c04b201d8",
+            "check battpct_zve10m2_v1 (read-only: 12 percentage sites + 4 accepted-caution #0x41b reads in appFw.so)"),
+    "j37": ("libJit_zve10m2_batt_37.so", "51b5c84c293063823736e6d65fbcb974d1eb8886ff579913dc5973101537aa5d",
+            "apply battpct_zve10m2_v1 (third-party battery percentage display + caution #0x41b bypass in appFw.so)"),
+    "j38": ("libJit_zve10m2_batt_38.so", "351ab20783aae961cfb184f4654cdbfb2dc08e775361b540ad0c13b283a8ef83",
+            "put back battpct_zve10m2_v1"),
 }
 # 2026-12-23, THE SAVED 5.7K SETTING. Until kit 0.4 the step K16 set byte 0x15ff090 to 3 (how many scaler units the camera uses). The camera saves that byte at a
 # switch-off (item 0x30072) and loads it at every start, so it outlived a battery pull, and with 3 the rule that reads it (0x483950) ends in its FATAL for modes
@@ -159,7 +166,7 @@ WRITE_STEPS["UC16"] = ("libJit_zve10m2_UC16.so", "6c8ed0a93478e1b22c98b6a76edd4d
                        "the saved scaler unit-count setting back to the camera's own 0, if a kit before 0.4 left it at 3 (units0_zve10m2_v1)")
 WITHDRAWN = {"P16": "it turned the camera's restart into a freeze (issues 3 and 14), and the camera saves the flag it sets (issue 7)"}      # never sent again: main()
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "D": 3200, "E": 3300, "X": 3100, "c": 3800}[k[0]] + int(k[1:])
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "D": 3200, "E": 3300, "X": 3100, "c": 3800, "j": 3500}[k[0]] + int(k[1:])
                for k in WRITE_STEPS if k != "UC16"})
 LEVELS["UC16"] = 2616
 
