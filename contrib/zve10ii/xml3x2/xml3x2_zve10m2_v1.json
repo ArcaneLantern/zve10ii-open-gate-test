@@ -1,0 +1,239 @@
+{
+ "design": "xml3x2_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10M2 (ZV-E10 II), firmware 1.02",
+ "title": "Scoped 3:2 NRT XML sidecar (AspectRatio/ImageSize) + Long-GOP AVC level fix",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "generated_by": "contrib/zve10ii/xml3x2/build_xml3x2_zve10ii.py",
+ "artifact_sha256": {
+  "libmpr.so": "8adab656b6ee3e2cf308c9fa95c8a4509fc23dd23f5474912e9258a48efb8d8b",
+  "av-cam.bin": "e5c82df3a5f4e43fd6f60b958589967bfada9fc7ab57e6a46f7fa9763cb6c766"
+ },
+ "cave": {
+  "va": "0x67128",
+  "size": 84,
+  "window_bytes": 96,
+  "rela_records": 4
+ },
+ "hook_nrt": {
+  "va": "0x22d938",
+  "resume_va": "0x22d950"
+ },
+ "site_lvl_avc": {
+  "va": "0x1fd250"
+ },
+ "comb_row0": {
+  "va": "0x2a7f84"
+ },
+ "av_guards": [
+  {
+   "va": "0x0",
+   "len": 16,
+   "kind": 0,
+   "stock": "58000001c0ffffff4f52494c05000000",
+   "about": "av-cam.bin header guard (read-only)"
+  }
+ ],
+ "lm_guards": [
+  {
+   "va": "0x0",
+   "len": 16,
+   "kind": 0,
+   "stock": "7f454c46020101030000000000000000",
+   "about": "ELF64 header magic"
+  },
+  {
+   "va": "0x67118",
+   "len": 16,
+   "kind": 0,
+   "stock": "01010000d40700000000000000000000",
+   "about": "pre-cave .rela.dyn guard"
+  },
+  {
+   "va": "0x67188",
+   "len": 16,
+   "kind": 0,
+   "stock": "381734000000000001010000b5020000",
+   "about": "post-cave .rela.dyn guard"
+  },
+  {
+   "va": "0x1fd240",
+   "len": 16,
+   "kind": 0,
+   "stock": "205040791fe01071a00000541fc02171",
+   "about": "L2-lvl-avc pre-site guard"
+  },
+  {
+   "va": "0x1fd254",
+   "len": 16,
+   "kind": 0,
+   "stock": "00058052c0035fd6c2149e52202040b9",
+   "about": "L2-lvl-avc post-site guard"
+  },
+  {
+   "va": "0x22d928",
+   "len": 16,
+   "kind": 0,
+   "stock": "80ba407901008012bf630239a07300b9",
+   "about": "NrtMetaWrapper::Init pre-hook guard"
+  },
+  {
+   "va": "0x22d93c",
+   "len": 16,
+   "kind": 0,
+   "stock": "bf030239a07700b920008052bfa30239",
+   "about": "NrtMetaWrapper::Init replayed body post-hook guard"
+  }
+ ],
+ "patches": [
+  {
+   "kind": "X-cave",
+   "va": "0x67128",
+   "file_off": "0x67128",
+   "len": 16,
+   "stock": "e0a52d000000000001010000d10d0000",
+   "new": "80be4079290080521fc02171a1010054",
+   "note": "scoped NRT XML cave chunk +0 (.rela.dyn)"
+  },
+  {
+   "kind": "X-cave",
+   "va": "0x67138",
+   "file_off": "0x67138",
+   "len": 16,
+   "stock": "0000000000000000f8a52d0000000000",
+   "new": "88ba40791f013c71410100540a120090",
+   "note": "scoped NRT XML cave chunk +16 (.rela.dyn)"
+  },
+  {
+   "kind": "X-cave",
+   "va": "0x67148",
+   "file_off": "0x67148",
+   "len": 16,
+   "stock": "01010000140d00000000000000000000",
+   "new": "48854fb90a7d10535fc12171a9000054",
+   "note": "scoped NRT XML cave chunk +32 (.rela.dyn)"
+  },
+  {
+   "kind": "X-cave",
+   "va": "0x67158",
+   "file_off": "0x67158",
+   "len": 16,
+   "stock": "08173400000000000101000081010000",
+   "new": "083d0053a87300b9e0030a2a09008052",
+   "note": "scoped NRT XML cave chunk +48 (.rela.dyn)"
+  },
+  {
+   "kind": "X-cave",
+   "va": "0x67168",
+   "file_off": "0x67168",
+   "len": 16,
+   "stock": "00000000000000002017340000000000",
+   "new": "bf030239a07700b9bfa30239a9e30139",
+   "note": "scoped NRT XML cave chunk +64 (.rela.dyn)"
+  },
+  {
+   "kind": "X-cave",
+   "va": "0x67178",
+   "file_off": "0x67178",
+   "len": 4,
+   "stock": "01010000",
+   "new": "f6190714",
+   "note": "scoped NRT XML cave chunk +80 (.rela.dyn)"
+  },
+  {
+   "kind": "L2-lvl-avc",
+   "va": "0x1fd250",
+   "file_off": "0x1fd250",
+   "len": 4,
+   "stock": "20040054",
+   "new": "22040054",
+   "note": "Long-GOP AVC level b.eq -> b.hs (height >= 2160)"
+  },
+  {
+   "kind": "X-hook",
+   "va": "0x22d938",
+   "file_off": "0x22d938",
+   "len": 4,
+   "stock": "80be4079",
+   "new": "fce5f817",
+   "note": "NrtMetaWrapper::Init hook -> cave 0x67128 (COMMIT LAST)"
+  }
+ ],
+ "windows": {
+  "nrt": {
+   "va": "0x22d920",
+   "bytes": "a0ff08a9e20315aa80ba407901008012bf630239a07300b980be4079bf030239a07700b920008052bfa30239a0e30139804a40b9bfaf00b9a07f00b9c00640f9"
+  },
+  "avc_lvl": {
+   "va": "0x1fd214",
+   "bytes": "20668c52220c40b9c02eac725f00006b010c0054203440b9a00000341f0400712007005420058052c0035fd6205040791fe01071a00000541fc021712004005400058052c0035fd6c2149e52202040b96207a0721f00026b00030054080200541f804c71a0020054201040b901358c521f00016b80fdff5401418a52a9000054018893521f00016be0fcff54016a98521f00016b61fdff54e3ffff171f0059718000005400f85d51003c0571e1fdff5460068052c0035fd640058052c0035fd6202040b9c1149e526107a0721f00016b80000054a80000541f804c71a1feff5480068052c0035fd61f0059718000005400f85d51003c0571c1fdff5480078052c0035fd600129a52221040b9"
+  }
+ },
+ "verify": {
+  "ok": true,
+  "cases": [
+   {
+    "case": "stock_3840x2160",
+    "w": 3840,
+    "h": 2160,
+    "aspectValid": 1,
+    "pass": true
+   },
+   {
+    "case": "patched_3840x2560_og",
+    "w": 3840,
+    "h": 2560,
+    "aspectValid": 0,
+    "pass": true
+   },
+   {
+    "case": "patched_5760x3840_og57",
+    "w": 5760,
+    "h": 3840,
+    "aspectValid": 0,
+    "pass": true
+   },
+   {
+    "case": "patched_stock_4k_untouched",
+    "w": 3840,
+    "h": 2160,
+    "aspectValid": 1,
+    "pass": true
+   },
+   {
+    "case": "patched_1920x1080_untouched",
+    "w": 1920,
+    "h": 1080,
+    "aspectValid": 1,
+    "pass": true
+   },
+   {
+    "case": "patched_4096x2160_untouched",
+    "w": 4096,
+    "h": 2160,
+    "aspectValid": 1,
+    "pass": true
+   },
+   {
+    "case": "avc_lvl_stock_2560",
+    "level": "0x28",
+    "pass": true
+   },
+   {
+    "case": "avc_lvl_patched_2560",
+    "level": "0x34",
+    "pass": true
+   },
+   {
+    "case": "avc_lvl_patched_3840",
+    "level": "0x34",
+    "pass": true
+   },
+   {
+    "case": "avc_lvl_patched_1080",
+    "level": "0x28",
+    "pass": true
+   }
+  ]
+ }
+}

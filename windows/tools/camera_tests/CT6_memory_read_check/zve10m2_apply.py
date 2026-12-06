@@ -93,7 +93,15 @@ FIRMWARE = zve10m2_run.FIRMWARE
 STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "L14"), "screen": ("S16",), "screen-putback": ("S17",),
          "test1": ("L13", "L5"), "test2": ("L13", "L5", "L16"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
-         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14")}
+         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
+         # Dynamic open-gate DDX BASE (0x8000) lookup fix (ddxbase_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "ddxbase": ("D16", "E16"), "ddxbase-putback": ("E17", "D17"),
+         # Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "xml3x2": ("X19",), "xml3x2-putback": ("X20",),
+         # Tiered safe V30/V60 card-speed cap <= 400 Mbps (cardspeed400_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "cardspeed400-check": ("c36",), "cardspeed400": ("c36", "c37"), "cardspeed400-putback": ("c38",),
+         # Third-party battery percentage + caution #0x41b bypass (battpct_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "battpct-check": ("j36",), "battpct": ("j36", "j37"), "battpct-putback": ("j38",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
@@ -385,7 +393,7 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen",) + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen", "ddxbase", "xml3x2") + TESTS      # the forms that write: their session starts with the read-only check
 
 
 def plan(a):
@@ -515,6 +523,18 @@ def main():
     elif a.what == "apply57":
         say("apply57 is the 5.76K state (5760x3840 files at 24p, or 25p on PAL, 300 Mbps, no B frames). It cannot follow apply: put that back first,")
         say("  or cold boot. 5.76K clips are not set up to play in the camera: do NOT open playback while it is applied (check them on a computer).")
+    elif a.what.startswith("ddxbase"):
+        say("ddxbase_zve10m2_v1 is OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Dynamic DDX BASE (0x8000) lookup fix in cpapp-b.bin")
+        say("  RAM: writes the Thumb-2 cave at 0xbc3f40..0xbc3fe4 (< 0xbc4000, D16) and atomically commits 0x8649c4 (E16).")
+    elif a.what.startswith("xml3x2"):
+        say("xml3x2_zve10m2_v1 is OFFLINE-EMULATED ONLY (not yet run on physical hardware). Scoped NRT XML 3:2 sidecar + Long-GOP AVC level fix")
+        say("  in libmpr.so (activates only when stock 3840x2160 sees live g_videoParamComb[0] > 2160).")
+    elif a.what.startswith("cardspeed400"):
+        say("cardspeed400_zve10m2_v1 is OFFLINE-EMULATED ONLY (not yet run on physical hardware). Independent of open-gate steps; modifies")
+        say("  only libmpr.so in RAM (V30/V60 allowed up to 400 Mbps; 500M-600M remain blocked).")
+    elif a.what.startswith("battpct"):
+        say("battpct_zve10m2_v1 is OFFLINE-EMULATED ONLY (not yet run on physical hardware). Independent of open-gate steps; modifies")
+        say("  only appFw.so in RAM (third-party battery % display + accepted-caution #0x41b read bypass).")
     elif not applying:
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:

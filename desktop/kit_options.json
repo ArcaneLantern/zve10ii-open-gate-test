@@ -190,6 +190,62 @@
     "--movie-check"
    ],
    "text": "DIAGNOSTIC 2, NOT A STATE TO SHOOT WITH AND NOT MEANT TO RECORD: diagnostic 1 plus the output size 3840x2560 (L13 + L5 + L16), WITHOUT the encoder step, then one read-only session. Expected, and the correct result: a steady picture, and a recording that STOPS BY ITSELF AFTER ABOUT A SECOND (the encoder is still set for 2,160 rows)."
+  },
+  {
+   "name": "Ddxbase apply",
+   "args": [
+    "ddxbase"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. ddxbase_zve10m2_v1: dynamic open-gate DDX BASE (0x8000) lookup fix in cpapp-b.bin RAM (D16 cave 0xbc3f40..0xbc3fe4 < 0xbc4000 + E16 commit 0x8649c4)."
+  },
+  {
+   "name": "Ddxbase putback",
+   "args": [
+    "ddxbase-putback"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Put back ddxbase_zve10m2_v1 (E17 unhook 0x8649c4, then D17 zero cave)."
+  },
+  {
+   "name": "XML 3:2 apply",
+   "args": [
+    "xml3x2"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): scoped NRT XML 3:2 AspectRatio/ImageSize sidecar + Long-GOP AVC level fix in libmpr.so (X19)."
+  },
+  {
+   "name": "XML 3:2 putback",
+   "args": [
+    "xml3x2-putback"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): put back xml3x2_zve10m2_v1 (X20)."
+  },
+  {
+   "name": "Cardspeed 400 apply",
+   "args": [
+    "cardspeed400"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): tiered V30/V60 card-speed cap <= 400 Mbps in libmpr.so (c36 check, c37 apply). 500M-600M remain blocked."
+  },
+  {
+   "name": "Cardspeed 400 putback",
+   "args": [
+    "cardspeed400-putback"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): put back cardspeed400_zve10m2_v1 (c38)."
+  },
+  {
+   "name": "Battery percentage apply",
+   "args": [
+    "battpct"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): unlock third-party battery percentage display and bypass caution #0x41b in appFw.so (j36 check, j37 apply)."
+  },
+  {
+   "name": "Battery percentage putback",
+   "args": [
+    "battpct-putback"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): put back battpct_zve10m2_v1 (j38)."
   }
  ]
 }

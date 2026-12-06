@@ -1,0 +1,360 @@
+{
+ "schema_version": 1,
+ "design": "battpct_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10M2 (ZV-E10 II), firmware 1.02",
+ "title": "Non-InfoLITHIUM battery percentage and caution (#0x41b) bypass (volatile RAM)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "scope": "12 local NG-dependent percentage suppression checks + 4 accepted-caution #0x41b reads in appFw.so. No authentication, charging, temperature, or shutdown change.",
+ "generated_by": "contrib/zve10ii/battpct/build_battpct_zve10ii.py",
+ "target_library": "appFw.so",
+ "persistent_writes": false,
+ "artifact_sha256": {
+  "appFw.so": "bf000e13f33109cfd09152777480de196bc6dd7a25c8d2e9d5c3e6829dc23d92"
+ },
+ "patches": [
+  {
+   "id": "PCT-using-1",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_using::translate",
+   "file_off": "0x2256284",
+   "va": "0x2256284",
+   "length": 4,
+   "old": "75804639",
+   "new": "15008052",
+   "note": "percentage_display: ldrb w21, [x3, #0x1a0] -> mov w21, #0"
+  },
+  {
+   "id": "PCT-using-2",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_using::translate",
+   "file_off": "0x2256314",
+   "va": "0x2256314",
+   "length": 4,
+   "old": "95224139",
+   "new": "15008052",
+   "note": "percentage_display: ldrb w21, [x20, #0x48] -> mov w21, #0"
+  },
+  {
+   "id": "PCT-sub-1",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_sub::translate",
+   "file_off": "0x2256640",
+   "va": "0x2256640",
+   "length": 4,
+   "old": "76804639",
+   "new": "16008052",
+   "note": "percentage_display: ldrb w22, [x3, #0x1a0] -> mov w22, #0"
+  },
+  {
+   "id": "PCT-sub-2",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_sub::translate",
+   "file_off": "0x22566ac",
+   "va": "0x22566ac",
+   "length": 4,
+   "old": "76204139",
+   "new": "16008052",
+   "note": "percentage_display: ldrb w22, [x3, #0x48] -> mov w22, #0"
+  },
+  {
+   "id": "PCT-tot-1",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_total_amount::translate",
+   "file_off": "0x2256aec",
+   "va": "0x2256aec",
+   "length": 4,
+   "old": "80224139",
+   "new": "00008052",
+   "note": "percentage_display: ldrb w0, [x20, #0x48] -> mov w0, #0"
+  },
+  {
+   "id": "PCT-tot-2",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_total_amount::translate",
+   "file_off": "0x2256af4",
+   "va": "0x2256af4",
+   "length": 4,
+   "old": "80c24239",
+   "new": "00008052",
+   "note": "percentage_display: ldrb w0, [x20, #0xb0] -> mov w0, #0"
+  },
+  {
+   "id": "PCT-tot-3",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_total_amount::translate",
+   "file_off": "0x2256b10",
+   "va": "0x2256b10",
+   "length": 4,
+   "old": "80224139",
+   "new": "00008052",
+   "note": "percentage_display: ldrb w0, [x20, #0x48] -> mov w0, #0"
+  },
+  {
+   "id": "PCT-tot-4",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_total_amount::translate",
+   "file_off": "0x2256b18",
+   "va": "0x2256b18",
+   "length": 4,
+   "old": "81c24239",
+   "new": "01008052",
+   "note": "percentage_display: ldrb w1, [x20, #0xb0] -> mov w1, #0"
+  },
+  {
+   "id": "PCT-tot-5",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_total_amount::translate",
+   "file_off": "0x2256be8",
+   "va": "0x2256be8",
+   "length": 4,
+   "old": "80224139",
+   "new": "00008052",
+   "note": "percentage_display: ldrb w0, [x20, #0x48] -> mov w0, #0"
+  },
+  {
+   "id": "PCT-tot-6",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_total_amount::translate",
+   "file_off": "0x2256c4c",
+   "va": "0x2256c4c",
+   "length": 4,
+   "old": "80224139",
+   "new": "00008052",
+   "note": "percentage_display: ldrb w0, [x20, #0x48] -> mov w0, #0"
+  },
+  {
+   "id": "PCT-tot-7",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_total_amount::translate",
+   "file_off": "0x2256dbc",
+   "va": "0x2256dbc",
+   "length": 4,
+   "old": "80224139",
+   "new": "00008052",
+   "note": "percentage_display: ldrb w0, [x20, #0x48] -> mov w0, #0"
+  },
+  {
+   "id": "PCT-tot-8",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_total_amount::translate",
+   "file_off": "0x2256dcc",
+   "va": "0x2256dcc",
+   "length": 4,
+   "old": "80c24239",
+   "new": "00008052",
+   "note": "percentage_display: ldrb w0, [x20, #0xb0] -> mov w0, #0"
+  },
+  {
+   "id": "CTN-using",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "0x1a779f4",
+   "file_off": "0x1a77a20",
+   "va": "0x1a77a20",
+   "length": 4,
+   "old": "00004039",
+   "new": "20008052",
+   "note": "using battery caution (#0x41b): ldrb w0, [x0] -> mov w0, #1"
+  },
+  {
+   "id": "CTN-sub",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "0x1a77a68",
+   "file_off": "0x1a77a94",
+   "va": "0x1a77a94",
+   "length": 4,
+   "old": "00004039",
+   "new": "20008052",
+   "note": "secondary battery caution (#0x41b): ldrb w0, [x0] -> mov w0, #1"
+  },
+  {
+   "id": "CTN-start-A",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "0x1f5a410",
+   "file_off": "0x1f5a430",
+   "va": "0x1f5a430",
+   "length": 4,
+   "old": "1c004039",
+   "new": "3c008052",
+   "note": "startup caution path A (#0x41b): ldrb w28, [x0] -> mov w28, #1"
+  },
+  {
+   "id": "CTN-start-B",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "0x1f5a86c",
+   "file_off": "0x1f5a888",
+   "va": "0x1f5a888",
+   "length": 4,
+   "old": "1a004039",
+   "new": "3a008052",
+   "note": "startup caution path B (#0x41b): ldrb w26, [x0] -> mov w26, #1"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "appFw.so",
+   "file_off": "0x0",
+   "va": "0x0",
+   "length": 16,
+   "bytes": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1a779fc",
+   "va": "0x1a779fc",
+   "length": 16,
+   "bytes": "f35301a9b3830091f40300aae00313aa",
+   "note": "using battery caution pre-site guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1a77a70",
+   "va": "0x1a77a70",
+   "length": 16,
+   "bytes": "f35301a9b3830091f40300aae00313aa",
+   "note": "secondary battery caution pre-site guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1f5a414",
+   "va": "0x1f5a414",
+   "length": 16,
+   "bytes": "0ea1309418221d941c0040395c010034",
+   "note": "startup caution path A pre-site guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1f5a870",
+   "va": "0x1f5a870",
+   "length": 16,
+   "bytes": "02211d941a0040391a010034e00313aa",
+   "note": "startup caution path B pre-site guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x2256274",
+   "va": "0x2256274",
+   "length": 16,
+   "bytes": "e1040054607841b9e0030035605841b9",
+   "note": "translator_battery_using pre-site guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x2256630",
+   "va": "0x2256630",
+   "length": 16,
+   "bytes": "f92300f93f3c00b981030054605841b9",
+   "note": "translator_battery_sub pre-site guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x2256ad4",
+   "va": "0x2256ad4",
+   "length": 16,
+   "bytes": "800240b9816a40b90000010b604a00b9",
+   "note": "translator_battery_total_amount pre-site guard"
+  }
+ ],
+ "windows": {
+  "CTN-using": {
+   "va": "0x1a779f4",
+   "bytes": "fd7bbda9fd030091f35301a9b3830091f40300aae00313aa902b44949aac309400004039c0010034f4623094000040396001003560838052a3c30091a2a30091a1930091a02700b9a08d805260cc1fb8a02b00b9e00314aa4398ff97e00313aa812a449420008052f35341a9fd7bc3a8c0035fd6"
+  },
+  "CTN-sub": {
+   "va": "0x1a77a68",
+   "bytes": "fd7bbda9fd030091f35301a9b3830091f40300aae00313aa732b449487ac309400004039c0010034d7623094000040396001003560838052a3c30091a2a30091a1930091a02700b9a08d805260cc1fb8a02b00b9e00314aa2698ff97e00313aa642a449420008052f35341a9fd7bc3a8c0035fd6"
+  },
+  "CTN-start-A": {
+   "va": "0x1f5a410",
+   "bytes": "e00318aa0ea1309418221d941c0040395c010034e00313aa09a1309470d81c941c004039e00313aa7c031c2a9c0300529c1f005305a03094e00318aa03a03094dc00003462838052e00314aa01648052d0faff9742010014"
+  },
+  "CTN-start-B": {
+   "va": "0x1f5a86c",
+   "bytes": "f89f309402211d941a0040391a010034e00313aaf39f30945ad71c941a004039e00313aa5a030052f19e3094bb430391e0031baaee9e3094da0000341f0700716283805221ddff542164805296feff17a07c8052"
+  },
+  "PCT-using": {
+   "va": "0x2256260",
+   "bytes": "1f040071f76303a9f40303aaf92300f93f3c00b9e1040054607841b9e0030035605841b975804639204800b9614a40b9826a40b9e003212a5f080071007c1f5300009f1a3f000071603201390100805280a2423960360139e0c79f1aa002002a80000035affdd3971f000071e1179f1a802240b9613a01391f04007121020054817a41b93f000071410080520000811a603200b9130000141f0c0071a10000540000801215008052204800b9e0ffff17800240b995224139604a00b9dcffff171f080071e00500541f0c007180000054c005003520008052eeffff177f3200b9"
+  },
+  "PCT-tot": {
+   "va": "0x2256ad8",
+   "bytes": "816a40b90000010b604a00b980008052603200b9802241396000003580c24239400000347f4200b9614a40b9000080523f0000710d010054802241392008003581c242398100003598fbd3971f000071e0179f1a603a013980f240b9e00f00341f04007100160054d6b400f098810090d69e129118431c91e10316aae00318aa627e8052d5b400f0b7e200d0b5820f91ccb04094f7c21e91e10315aae00317aac8b04094e10316aae00318aa627e8052c6624094e10315aae00317aac362409480810090e10316aa00801c91627e805266e5ce9780810090e10315aa00c41c9162e5ce9700d490522000a0724be7ce9795763d945a0000147f4200b9b9ffff17800240b9604a00b920008052603200b980224139c3ffff173f0c007121ffff54808a40b91f040071c1feff54806a40b9604a00b940008052603200b9b8ffff1700008052c4ffff17800240b93f0c0071604a00b9a8030054"
+  }
+ },
+ "verify": {
+  "ok": true,
+  "cases": [
+   {
+    "case": "CTN-using_stock",
+    "dialogs": [
+     1051
+    ],
+    "pass": true
+   },
+   {
+    "case": "CTN-using_patched",
+    "dialogs": [],
+    "pass": true
+   },
+   {
+    "case": "CTN-sub_stock",
+    "dialogs": [
+     1051
+    ],
+    "pass": true
+   },
+   {
+    "case": "CTN-sub_patched",
+    "dialogs": [],
+    "pass": true
+   },
+   {
+    "case": "CTN-start-A_stock",
+    "show_caution": true,
+    "pass": true
+   },
+   {
+    "case": "CTN-start-A_patched",
+    "show_caution": false,
+    "pass": true
+   },
+   {
+    "case": "CTN-start-B_stock",
+    "show_caution": true,
+    "pass": true
+   },
+   {
+    "case": "CTN-start-B_patched",
+    "show_caution": false,
+    "pass": true
+   },
+   {
+    "case": "PCT-using-2_stock",
+    "ng_flag": 1,
+    "pass": true
+   },
+   {
+    "case": "PCT-using-2_patched",
+    "ng_flag": 0,
+    "pass": true
+   }
+  ]
+ }
+}
