@@ -232,6 +232,20 @@
     "cardspeed400-putback"
    ],
    "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): put back cardspeed400_zve10m2_v1 (c38)."
+  },
+  {
+   "name": "Battery percentage apply",
+   "args": [
+    "battpct"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): unlock third-party battery percentage display and bypass caution #0x41b in appFw.so (j36 check, j37 apply)."
+  },
+  {
+   "name": "Battery percentage putback",
+   "args": [
+    "battpct-putback"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): put back battpct_zve10m2_v1 (j38)."
   }
  ]
 }
