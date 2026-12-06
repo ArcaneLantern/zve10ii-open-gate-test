@@ -1,0 +1,15 @@
+ddxbase_zve10m2_v1 (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+CAVE: 0xbc3f40..0xbc3fe4 (164 B, 41 words < 0xbc4000)
+COMMIT: 0x8649c4 (b5f6c0f5 -> 5ff3bcba)
+  [1/6] D16 cave apply: 41 words written at 0xbc3f40..0xbc3fe4, cave unreachable
+  [2/6] E16 commit apply: 1 single 4-byte-aligned word at 0x8649c4
+  [3/6] exact DMA-patched RAM passes Thumb-2 verification (0x8c0/0x830/0x820, ch 1/2)
+  [4/6] idempotency: re-running D16 + E16 writes 0 bytes
+  [5/6] putback (E17 FIRST, D17 SECOND): bit-exact stock cpapp-b.bin restored
+  [6/6] guard/site refusals (108/108) + readback rollbacks (8/8) PASS
+Thumb-2 end-to-end suite: 27/27 PASS
+  D16  libJit_zve10m2_ddx16.so   16736 B  sha256=2bbbb6c64f9b62a4bf418f6c3104e5883d537c72fe77bf4bb36cdf6195be044c
+  D17  libJit_zve10m2_ddx17.so   16736 B  sha256=7dda20cf10ead84bbee1051b0a1e4dae9b6c6b1d4cfd9d627f9dcfdba0256f65
+  E16  libJit_zve10m2_ddxc16.so   16112 B  sha256=e6356eb2a4c6b7dbc8d73441f497ecee4e7002284de2ab7d73c026b63b2f1154
+  E17  libJit_zve10m2_ddxc17.so   16112 B  sha256=238ce9b96f02d4686b537e1fb42b4cf1567e17bdb1687f8124043342136baea1
+33 checks passed, 0 failed
