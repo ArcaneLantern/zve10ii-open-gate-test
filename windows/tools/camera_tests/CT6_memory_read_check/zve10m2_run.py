@@ -121,9 +121,14 @@ WRITE_STEPS = {
             "commit ddxbase_zve10m2_v1 live hook in cpapp-b.bin RAM at 0x8649c4 (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "E17": ("libJit_zve10m2_ddxc17.so", "238ce9b96f02d4686b537e1fb42b4cf1567e17bdb1687f8124043342136baea1",
             "put back ddxbase_zve10m2_v1 live hook in cpapp-b.bin RAM at 0x8649c4 (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    # Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE): levels 19/20.
+    "X19": ("libJit_zve10m2_xml19.so", "534a8818c43aa96888c4e3d96e9c1fbac1407e4ffd39ed6935bb7f6df79835dd",
+            "apply xml3x2_zve10m2_v1 (84B NrtMetaWrapper::Init cave at 0x67128 + Long-GOP AVC level 0x1fd250 in libmpr.so)"),
+    "X20": ("libJit_zve10m2_xml20.so", "e57674f48b648851a18b2a030158e9be790e0c6bfad884e663c5e879e4410803",
+            "put back xml3x2_zve10m2_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "D": 3200, "E": 3300}[k[0]] + int(k[1:])
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "X": 3100, "D": 3200, "E": 3300}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)

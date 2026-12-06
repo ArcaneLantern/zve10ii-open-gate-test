@@ -204,6 +204,20 @@
     "ddxbase-putback"
    ],
    "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Put back ddxbase_zve10m2_v1 (E17 unhook 0x8649c4, then D17 zero cave)."
+  },
+  {
+   "name": "XML 3:2 apply",
+   "args": [
+    "xml3x2"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): scoped NRT XML 3:2 AspectRatio/ImageSize sidecar + Long-GOP AVC level fix in libmpr.so (X19)."
+  },
+  {
+   "name": "XML 3:2 putback",
+   "args": [
+    "xml3x2-putback"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): put back xml3x2_zve10m2_v1 (X20)."
   }
  ]
 }

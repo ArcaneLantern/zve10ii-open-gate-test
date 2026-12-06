@@ -95,7 +95,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          # the 5.76K state: K16 / K19 in the place of L16 / L19
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
          # Dynamic open-gate DDX BASE (0x8000) lookup fix (ddxbase_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-         "ddxbase": ("D16", "E16"), "ddxbase-putback": ("E17", "D17")}
+         "ddxbase": ("D16", "E16"), "ddxbase-putback": ("E17", "D17"),
+         # Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "xml3x2": ("X19",), "xml3x2-putback": ("X20",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
@@ -387,7 +389,7 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen", "ddxbase") + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen", "ddxbase", "xml3x2") + TESTS      # the forms that write: their session starts with the read-only check
 
 
 def plan(a):
@@ -520,6 +522,9 @@ def main():
     elif a.what.startswith("ddxbase"):
         say("ddxbase_zve10m2_v1 is OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Dynamic DDX BASE (0x8000) lookup fix in cpapp-b.bin")
         say("  RAM: writes the Thumb-2 cave at 0xbc3f40..0xbc3fe4 (< 0xbc4000, D16) and atomically commits 0x8649c4 (E16).")
+    elif a.what.startswith("xml3x2"):
+        say("xml3x2_zve10m2_v1 is OFFLINE-EMULATED ONLY (not yet run on physical hardware). Scoped NRT XML 3:2 sidecar + Long-GOP AVC level fix")
+        say("  in libmpr.so (activates only when stock 3840x2160 sees live g_videoParamComb[0] > 2160).")
     elif not applying:
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:
