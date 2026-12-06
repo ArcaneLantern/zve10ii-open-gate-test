@@ -97,7 +97,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          # Dynamic open-gate DDX BASE (0x8000) lookup fix (ddxbase_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
          "ddxbase": ("D16", "E16"), "ddxbase-putback": ("E17", "D17"),
          # Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-         "xml3x2": ("X19",), "xml3x2-putback": ("X20",)}
+         "xml3x2": ("X19",), "xml3x2-putback": ("X20",),
+         # Tiered safe V30/V60 card-speed cap <= 400 Mbps (cardspeed400_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "cardspeed400-check": ("c36",), "cardspeed400": ("c36", "c37"), "cardspeed400-putback": ("c38",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
@@ -525,6 +527,9 @@ def main():
     elif a.what.startswith("xml3x2"):
         say("xml3x2_zve10m2_v1 is OFFLINE-EMULATED ONLY (not yet run on physical hardware). Scoped NRT XML 3:2 sidecar + Long-GOP AVC level fix")
         say("  in libmpr.so (activates only when stock 3840x2160 sees live g_videoParamComb[0] > 2160).")
+    elif a.what.startswith("cardspeed400"):
+        say("cardspeed400_zve10m2_v1 is OFFLINE-EMULATED ONLY (not yet run on physical hardware). Independent of open-gate steps; modifies")
+        say("  only libmpr.so in RAM (V30/V60 allowed up to 400 Mbps; 500M-600M remain blocked).")
     elif not applying:
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:

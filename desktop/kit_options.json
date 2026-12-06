@@ -218,6 +218,20 @@
     "xml3x2-putback"
    ],
    "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): put back xml3x2_zve10m2_v1 (X20)."
+  },
+  {
+   "name": "Cardspeed 400 apply",
+   "args": [
+    "cardspeed400"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): tiered V30/V60 card-speed cap <= 400 Mbps in libmpr.so (c36 check, c37 apply). 500M-600M remain blocked."
+  },
+  {
+   "name": "Cardspeed 400 putback",
+   "args": [
+    "cardspeed400-putback"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): put back cardspeed400_zve10m2_v1 (c38)."
   }
  ]
 }
