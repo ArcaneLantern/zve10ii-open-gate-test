@@ -95,14 +95,31 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          # the 5.76K state: K16 / K19 in the place of L16 / L19
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
          # Focus Magnifier during Bright Monitoring (brightmag_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-         "brightmag": ("G37",), "brightmag-putback": ("G38",), "brightmag-check": ("G36",)}
+         "brightmag": ("G37",), "brightmag-putback": ("G38",), "brightmag-check": ("G36",),
+         # Video Noise Reduction Off suite (nroff_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 WHOLE = APPLY_SETS + PUTBACK_SETS
 BRIGHTMAG = ("brightmag", "brightmag-putback", "brightmag-check")
+NR_STATES = ("nr-off", "nr-putback")
 BRIGHTMAG_NOTES = [
     "Focus Magnifier enabled during Bright Monitoring (ZV-E10 II model_idx=3 table entry 0x3290a8c + 6 guards in appFw.so; G37).",
     "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. A cold boot (battery out for 10 seconds) restores stock.",
 ]
+NR_NOTES = [
+    "Video NR Off levers in cpapp-b.bin .text (< 0xbc4000): temporal 3DNR (V16/V17), spatial NR (Y16/Y17), LIM28 (H16/H17), spatial+LIM28 (Z16/Z17).",
+    "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. A cold boot (battery out for 10 seconds) restores stock.",
+]
+
+
+def nr_steps(applying, nr_off, nrv_off, nrs_off, lim28_off, standalone=False):
+    """Noise-reduction steps in apply (16) or put-back (17, reversed) order; spatial + LIM28 share Z16/Z17."""
+    any_flag = nr_off or nrv_off or nrs_off or lim28_off
+    nrv = nrv_off or nr_off or (standalone and not any_flag)
+    nrs = nrs_off or nr_off or (standalone and not any_flag)
+    lim = lim28_off
+    seq = (("V16",) if nrv else ()) + (("Z16",) if (nrs and lim) else ("Y16",) if nrs else ("H16",) if lim else ())
+    return seq if applying else tuple(k[:-2] + "17" for k in reversed(seq))
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
 TESTS = ("test1", "test2")
@@ -442,6 +459,12 @@ def plan(a):
             steps = steps + ("P16",)
     if getattr(a, "bright_mag", False) and a.what in WHOLE:
         steps = steps + STEPS["brightmag"] if a.what in APPLY_SETS else STEPS["brightmag-putback"] + steps
+    any_nr = getattr(a, "nr_off", False) or getattr(a, "nrv_off", False) or getattr(a, "nrs_off", False) or getattr(a, "lim28_off", False)
+    if a.what in NR_STATES:
+        steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
+    elif any_nr and a.what in WHOLE:
+        extra_nr = nr_steps(a.what in APPLY_SETS, a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=False)
+        steps = steps + extra_nr if a.what in APPLY_SETS else extra_nr + steps
     return steps
 
 
@@ -468,6 +491,10 @@ def main():
                                                               "with putback/putback57: put it back first (G38)")
     ap.add_argument("--brightmag-only", action="store_true", help="apply only the Bright Monitoring Focus Magnifier step (G37; standalone or on top of an open-gate state)")
     ap.add_argument("--brightmag-putback", action="store_true", help="put back only the Bright Monitoring Focus Magnifier step (G38)")
+    ap.add_argument("--nr-off", action="store_true", help="disable temporal 3DNR (V16/V17) and spatial NR (Y16/Y17) in video")
+    ap.add_argument("--nrv-off", action="store_true", help="disable temporal 3DNR (V16/V17) in video")
+    ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
+    ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial clamping (H16/H17, or Z16/Z17 with --nrs-off/--nr-off)")
     a = ap.parse_args()
     if a.brightmag_only and a.brightmag_putback:
         raise SystemExit("--brightmag-only and --brightmag-putback do not go together. Nothing was sent.")
@@ -481,6 +508,9 @@ def main():
         ap.error("say what to run: one of %s, or --brightmag-only / --brightmag-putback" % ", ".join(sorted(STEPS)))
     if a.bright_mag and a.what not in WHOLE + ("brightmag", "brightmag-putback"):
         raise SystemExit("--bright-mag goes with apply, apply57, putback or putback57 (alone: brightmag / brightmag-putback). Nothing was sent.")
+    any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
+    if any_nr and a.what not in WHOLE + NR_STATES:
+        raise SystemExit("NR flags (--nr-off/--nrv-off/--nrs-off/--lim28-off) go with apply, apply57, putback, putback57, nr-off or nr-putback. Nothing was sent.")
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     steps = plan(a)
@@ -503,6 +533,9 @@ def main():
         say("  %d. %s  %s  (library %s...)" % (n, k, zve10m2_run.WRITE_STEPS[k][2], zve10m2_run.WRITE_STEPS[k][1][:16]))
     if a.what == "brightmag" or (a.bright_mag and a.what in APPLY_SETS):
         for line in BRIGHTMAG_NOTES:
+            say("     " + line)
+    if a.what == "nr-off" or (any_nr and a.what in APPLY_SETS):
+        for line in NR_NOTES:
             say("     " + line)
     if movie:
         say("  then one read-only session (dump) on MOVIE: the sensor's window and the panel type for the first ZV-E10 II results. Nothing is written in it.")
@@ -550,6 +583,9 @@ def main():
     elif a.what in BRIGHTMAG:
         say("brightmag_zve10m2_v1 is OFFLINE-EMULATED ONLY (not yet run on physical hardware). Independent of open-gate steps; modifies")
         say("  only appFw.so in RAM (Focus Magnifier during Bright Monitoring).")
+    elif a.what in NR_STATES:
+        say("nroff_zve10m2_v1 is OFFLINE-EMULATED ONLY (not yet run on physical hardware). Independent of open-gate steps; modifies")
+        say("  only cpapp-b.bin .text (< 0xbc4000) in coprocessor RAM.")
     elif not applying:
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:

@@ -1,0 +1,31 @@
+{
+ "design": "nrvoff_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ILCE-ZV-E10M2 (ZV-E10 II), firmware 1.02",
+ "kind": "ram_words",
+ "title": "Temporal 3DNR bypass (CamNrv mode 1) in video",
+ "artifact_sha256": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c",
+ "generated_by": "windows/tools/modding/zve10m2/build_nroff_zve10m2.py",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "sites": [
+  {
+   "ram_address": "0x480ea4",
+   "old": "032a07d0",
+   "new": "05e000bf",
+   "what": "ImageParam_Sync CamNrv bypass: cmp r2,#3; beq #0x480eb8 -> b #0x480eb2; nop (forces acm=0, dnr2=0, dnr3=0 -> CamNrv mode 1)"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x480e94",
+   "bytes": "4044414408f5c953c0f25f1292f8ad20",
+   "what": "ImageParam_Sync pre-site guard setting r3=r8+0x1920 and reading [0x15ff080 + 0xad]"
+  },
+  {
+   "ram_address": "0x480ea8",
+   "bytes": "022a09d0012a7ff494ae00261e708de6",
+   "what": "ImageParam_Sync post-site switch & zero-NR case 1 guard"
+  }
+ ],
+ "restore": "put back (V17), or cold boot (battery out for 10 seconds)"
+}

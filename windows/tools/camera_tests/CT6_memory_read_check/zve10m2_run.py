@@ -120,10 +120,29 @@ WRITE_STEPS = {
             "apply brightmag_zve10m2_v1 (unlock Focus Magnifier during Bright Monitoring in appFw.so; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "G38": ("libJit_zve10m2_G38.so", "4d1b9eb523b7f0578a7d61ef2f3879c2d6f39cefd7f702fae7bae72afc160bb8",
             "put back brightmag_zve10m2_v1 (restores stock Bright Monitoring focus-magnifier exclusion at 0x3290a8c in appFw.so)"),
+    # Video Noise Reduction Off suite (nroff_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE):
+    # All sites & guards strictly in cpapp-b.bin .text (< 0xbc4000; never touches .rodata or .bss).
+    "V16": ("libJit_zve10m2_V16.so", "33d49264857a5e59bcb203cbedee60526b45ccc0c0181ebe73668de8bf6663b9",
+            "apply nrvoff_zve10m2_v1 (temporal 3DNR bypass -> CamNrv mode 1 at 0x480ea4 in cpapp-b.bin .text)"),
+    "V17": ("libJit_zve10m2_V17.so", "40f4c237c20fef17e343ecf3eecff4aaf1dbcfc0e545581e07108739503c91d7",
+            "put back nrvoff_zve10m2_v1"),
+    "Y16": ("libJit_zve10m2_Y16.so", "983664c3ea1f43f45ceb30e8796325a8cc1bf6acd7aaf528bbb41190b45215a3",
+            "apply nrsoff_zve10m2_v1 (spatial NR bypass at 0x342e34 in cpapp-b.bin .text)"),
+    "Y17": ("libJit_zve10m2_Y17.so", "7b5ecc532443f6219671438a4d71058fcb86a8d6709bfb9698a7dcef23eac3ac",
+            "put back nrsoff_zve10m2_v1"),
+    "H16": ("libJit_zve10m2_H16.so", "8b86f8f73a9d90fd0d47daabeb5f8c8ef6908ac18eca8965026845ebcd045901",
+            "apply lim28off_zve10m2_v1 (high-ISO LIM28 spatial clamping bypass at 0x34db0c in cpapp-b.bin .text)"),
+    "H17": ("libJit_zve10m2_H17.so", "771e2fe9b62129491c9b73edbb07e0528e979ef86f10c20e88a53f9e3082c58d",
+            "put back lim28off_zve10m2_v1"),
+    "Z16": ("libJit_zve10m2_Z16.so", "3a50481a884a5c834acf8ba8cb40eb45c2ffc5e44d27dde939be683353788fe4",
+            "apply nrslim28off_zve10m2_v1 (spatial NR + high-ISO LIM28 bypass in cpapp-b.bin .text)"),
+    "Z17": ("libJit_zve10m2_Z17.so", "f2cf0f3cc1ec7ffea7259981bf2587693eb2569e8e4b01e5258053e43ec13274",
+            "put back nrslim28off_zve10m2_v1"),
 }
 READ_ONLY_STEPS = ("G36",)                       # in WRITE_STEPS for the pins and session flow, but writes nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "G": 3900}[k[0]] + int(k[1:])
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "G": 3900,
+                   "V": 4100, "Y": 4200, "H": 4300, "Z": 4400}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)
