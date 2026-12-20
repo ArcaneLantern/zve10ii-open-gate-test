@@ -129,6 +129,15 @@ WRITE_STEPS = {
             "Testers' cameras then FROZE instead of restarting, and the camera SAVES this flag: it can outlast a battery pull)"),
     "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
             "put back novdpanic_zve10m2_v1 (clears the debug flag 0x015ff16e that the withdrawn step P16 set)"),
+    # In-camera playback of 10-bit 5760x3840 clips (ported from @yanispap's fx2#37; hardware-verified on ZV-E10 II 1.02 NTSC in issue #14).
+    "PL19": ("libJit_zve10m2_PL19.so", "eddf79ab748519994916fa50ebd55ccfa703d1878e9ba6b4decde1fa3db766ca",
+             "apply play57_zve10m2_v1 (libmpr.so 0xf4f80: 5760-wide clip gets 8K stream type on top of K19)"),
+    "PL20": ("libJit_zve10m2_PL20.so", "cb85f690b2a3593c81b01c375ad252131a806244eab5d0442ce5d587806e2c4f",
+             "put back play57_zve10m2_v1 (before removing K19)"),
+    "PL29": ("libJit_zve10m2_PL29.so", "db2b596accc7b9e66678ca331e46c6d6f718cb14cd7592006743d87f12c303e6",
+             "apply play57end_zve10m2_v1 (av-cam.bin 0xfc1d0/0xfc1d4/0xfc1dc: allow one missed slot for 4320-line label, on top of K19 + PL19)"),
+    "PL30": ("libJit_zve10m2_PL30.so", "0b3939eec2a57189766068ff484225e40e7c86a3e31affc069880a26c64b8422",
+             "put back play57end_zve10m2_v1 (before PL20)"),
 }
 # 2026-12-23, THE SAVED 5.7K SETTING. Until kit 0.4 the step K16 set byte 0x15ff090 to 3 (how many scaler units the camera uses). The camera saves that byte at a
 # switch-off (item 0x30072) and loads it at every start, so it outlived a battery pull, and with 3 the rule that reads it (0x483950) ends in its FATAL for modes
@@ -137,17 +146,24 @@ WRITE_STEPS = {
 WRITE_STEPS["UC16"] = ("libJit_zve10m2_UC16.so", "6c8ed0a93478e1b22c98b6a76edd4d9464e04b785bb8f461cb81e144fd564a0d",
                        "the saved scaler unit-count setting back to the camera's own 0, if a kit before 0.4 left it at 3 (units0_zve10m2_v1)")
 WITHDRAWN = {"P16": "it turned the camera's restart into a freeze (issues 3 and 14), and the camera saves the flag it sets (issue 7)"}      # never sent again: main()
-PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800}[k[0]] + int(k[1:])
-               for k in WRITE_STEPS if k != "UC16"})
-LEVELS["UC16"] = 2616
+_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "PL": 6600}
 
 
 def step_level(k):
-    """The helper level of a step's library: the digits after its letters (K16: 16, UC16: 16)."""
+    """The helper level of a step's library: the digits after its letters (K16: 16, UC16: 16, PL19: 19)."""
     return k.lstrip("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 
 
+def _step_parts(key):
+    m = re.fullmatch(r"([A-Za-z]+)(\d+)", key)
+    if not m:
+        raise ValueError("unexpected step key: %r" % (key,))
+    return m.group(1), m.group(2)
+
+
+PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
+LEVELS.update({k: _STEP_BASES[_step_parts(k)[0]] + int(_step_parts(k)[1]) for k in WRITE_STEPS if k != "UC16"})
+LEVELS["UC16"] = 2616
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)
 # Libraries of earlier builds a cut-off run could have left on the service partition (R.KNOWN_LIBS).

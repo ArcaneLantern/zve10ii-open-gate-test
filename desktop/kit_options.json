@@ -203,6 +203,20 @@
     "--movie-check"
    ],
    "text": "DIAGNOSTIC 2, NOT A STATE TO SHOOT WITH AND NOT MEANT TO RECORD: diagnostic 1 plus the output size 3840x2560 (L13 + L5 + L16), WITHOUT the encoder step, then one read-only session. Expected, and the correct result: a steady picture, and a recording that STOPS BY ITSELF AFTER ABOUT A SECOND (the encoder is still set for 2,160 rows)."
+  },
+  {
+   "name": "Playback 5760x3840 apply",
+   "args": [
+    "playback57"
+   ],
+   "text": "5.7K 10-bit in-camera playback (K19 + PL19 + PL29, STILL ONLY). Ported from fx2#37. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Playback 5760x3840 putback",
+   "args": [
+    "playback57-putback"
+   ],
+   "text": "put back PL30 then PL20 (cold boot to restore K19)."
   }
  ]
 }

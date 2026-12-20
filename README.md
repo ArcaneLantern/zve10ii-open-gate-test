@@ -260,6 +260,15 @@ bytes with the stock firmware's and writes nothing if anything differs; a step t
 sensor steps refuse each other's state, and so do the 4K and 5.7K encoder steps; the camera's identity is checked by four code pages
 unique to ZV-E10 II 1.02 and three library files (another camera, or another firmware version, is refused).
 
+## 5.7K 10-bit In-Camera Playback (`play57_zve10m2_v1` / `play57end_zve10m2_v1`, `PL19`/`PL20` + `PL29`/`PL30`)
+
+**Status:** **OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10 II hardware** (upstream FX2 1.01 result in `ArcaneLantern/fx2-open-gate-test#37` is FX2-only).
+
+Ported from `@yanispap`'s `ArcaneLantern/fx2-open-gate-test#37` (original FX3 playback cause by Athiril, working FX3 fix by Seibeltron). On top of `K19` (`ogfile57r300m1_zve10m2_v4`, clip row `0x3a6450` = `(5760, 3840, 23)` and `L4-mp4size` words `0x200228`/`0x200664`/`0x2006a8`):
+- `PL19`/`PL20` (`play57_zve10m2_v1`, levels `6619`/`6620`): `libmpr.so` `0xf4f80` (caller `0xfb388`), `mov w0, #7680` -> `mov w0, #5760`.
+- `PL29`/`PL30` (`play57end_zve10m2_v1`, levels `6629`/`6630`): `av-cam.bin` `0xfc1d0`/`0xfc1d4`/`0xfc1dc` (height `+0xfaa80 = [x29, -0xf4]`, limit `+0xfab98 = [x22, #8]`), adds `height >> 12` to the underflow slot limit so 4320-line-labelled clips tolerate one missed slot.
+- STILL ONLY; do NOT record while applied. Cold boot (battery out 10 s) to restore stock. Launchers: `windows/playback_5760x3840.cmd`, `windows/playback_putback_5760x3840.cmd`, `macos/playback_5760x3840.command`, `macos/playback_putback_5760x3840.command`, `linux/playback_5760x3840.sh`, `linux/playback_putback_5760x3840.sh`.
+
 Licence: GPL-3.0 (see `LICENSE`). Use at your own risk.
 
 ## Licence and credit
