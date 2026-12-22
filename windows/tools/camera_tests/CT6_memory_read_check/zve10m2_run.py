@@ -139,23 +139,23 @@ WRITE_STEPS = {
     "E17": ("libJit_zve10m2_ddxc17.so", "238ce9b96f02d4686b537e1fb42b4cf1567e17bdb1687f8124043342136baea1",
             "put back ddxbase_zve10m2_v1 live hook in cpapp-b.bin RAM at 0x8649c4 (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     # Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE): levels 19/20.
-    "X19": ("libJit_zve10m2_xml19.so", "534a8818c43aa96888c4e3d96e9c1fbac1407e4ffd39ed6935bb7f6df79835dd",
+    "X19": ("libJit_zve10m2_xml19.so", "db4cff3a380a0ead9b8bf5afa9e824d7619022dfc8bd81c26166376ed33f991d",
             "apply xml3x2_zve10m2_v1 (84B NrtMetaWrapper::Init cave at 0x67128 + Long-GOP AVC level 0x1fd250 in libmpr.so)"),
-    "X20": ("libJit_zve10m2_xml20.so", "e57674f48b648851a18b2a030158e9be790e0c6bfad884e663c5e879e4410803",
+    "X20": ("libJit_zve10m2_xml20.so", "4895d26917e0375dd8e90b1038c5ed035a0b87b62db70ef7e3222de2bf5abc07",
             "put back xml3x2_zve10m2_v1"),
     # Tiered safe V30/V60 card-speed cap <= 400 Mbps (cardspeed400_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE): levels 36/37/38.
-    "c36": ("libJit_zve10m2_cs400_36.so", "dbac9360fe872db54a4758e60b7aaf9450246691c5314921df5472bed73b0c20",
+    "c36": ("libJit_zve10m2_cs400_36.so", "edcd72b58a37787f312fc230b7428aba31071c43f829ccd79e69d649a814d0c4",
             "check cardspeed400_zve10m2_v1 (read-only: RateCheck::GetMediaTransferRateInh + Normal_AVC_Intra_{4K,FHD})"),
-    "c37": ("libJit_zve10m2_cs400_37.so", "b00f28be041aa0306d6ad27787e0d1ddfd99448da7002521a127491ab8253720",
+    "c37": ("libJit_zve10m2_cs400_37.so", "40ce45da2cbb786a8344f9965e2d65977c2152b0b4d871d485aebccc373e8407",
             "apply cardspeed400_zve10m2_v1 (allow V30/V60 <= 400 Mbps in libmpr.so; 500M-600M remain blocked)"),
-    "c38": ("libJit_zve10m2_cs400_38.so", "c3305a157be823b354ef9f38f9728162875b3d6f34f83a661414e62efaae5224",
+    "c38": ("libJit_zve10m2_cs400_38.so", "4a299895fdae66f5631cec7f42bb77a17f8283552e77e342f3132a5b9f05527d",
             "put back cardspeed400_zve10m2_v1"),
     # Third-party battery % display + caution #0x41b bypass (battpct_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE): levels 36/37/38.
-    "j36": ("libJit_zve10m2_batt_36.so", "dda5f5d491735b8f696d042b755f4f2e575f574ea4da6da0dbb5060c04b201d8",
+    "j36": ("libJit_zve10m2_batt_36.so", "d09e503d3ff30c429f0a0f67079468bed8a8ae0ffeb1e9f0d428b518621f0577",
             "check battpct_zve10m2_v1 (read-only: 12 percentage sites + 4 accepted-caution #0x41b reads in appFw.so)"),
-    "j37": ("libJit_zve10m2_batt_37.so", "51b5c84c293063823736e6d65fbcb974d1eb8886ff579913dc5973101537aa5d",
+    "j37": ("libJit_zve10m2_batt_37.so", "4e2215bc38cca7754ba24ebd5b7b4871556af4bf8a806cb0da6ac5f117dff680",
             "apply battpct_zve10m2_v1 (third-party battery percentage display + caution #0x41b bypass in appFw.so)"),
-    "j38": ("libJit_zve10m2_batt_38.so", "351ab20783aae961cfb184f4654cdbfb2dc08e775361b540ad0c13b283a8ef83",
+    "j38": ("libJit_zve10m2_batt_38.so", "29fa86c631bf60b90dfab3300981b0d065e066eac76ca42598b96e67c7bd078d",
             "put back battpct_zve10m2_v1"),
 }
 # 2026-12-23, THE SAVED 5.7K SETTING. Until kit 0.4 the step K16 set byte 0x15ff090 to 3 (how many scaler units the camera uses). The camera saves that byte at a
