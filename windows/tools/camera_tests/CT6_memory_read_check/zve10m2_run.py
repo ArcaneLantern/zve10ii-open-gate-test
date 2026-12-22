@@ -131,11 +131,11 @@ WRITE_STEPS = {
             "put back novdpanic_zve10m2_v1 (clears the debug flag 0x015ff16e that the withdrawn step P16 set)"),
     # Unlock Focus Magnifier during Bright Monitoring (brightmag_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE):
     # Clears ZV-E10 II (PRODUCT_MODEL_NE, model_idx=3) table entry 0x3290a8c (1 -> 0) in appFw.so PT_LOAD[0] (6 guards).
-    "G36": ("libJit_zve10m2_G36.so", "df23fbfc0a06e0f69de7e12035207a2df3e1478c7b43411a04e5bee2838a9f1a",
+    "G36": ("libJit_zve10m2_G36.so", "288f6189de2866aee9be65303d88af9b086eb9a61c3411247b47795fedf5c7cc",
             "check (read-only) brightmag_zve10m2_v1: table entry 0x3290a8c + 6 guards in appFw.so; nothing is written"),
-    "G37": ("libJit_zve10m2_G37.so", "a545c98ab4553293e1fb80cf470444bd8b10f50c96e1f94029f2df12a59329a2",
+    "G37": ("libJit_zve10m2_G37.so", "acb92197f8d16a05e44c6a21504eccfd2ad845fe215d4c42573ee17e4dfa31dc",
             "apply brightmag_zve10m2_v1 (unlock Focus Magnifier during Bright Monitoring in appFw.so; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
-    "G38": ("libJit_zve10m2_G38.so", "4d1b9eb523b7f0578a7d61ef2f3879c2d6f39cefd7f702fae7bae72afc160bb8",
+    "G38": ("libJit_zve10m2_G38.so", "88bad6b1fa95af30d084e727f55c07c758e759400c79ae5c467853261efbe815",
             "put back brightmag_zve10m2_v1 (restores stock Bright Monitoring focus-magnifier exclusion at 0x3290a8c in appFw.so)"),
     # Video Noise Reduction Off suite (nroff_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE):
     # All sites & guards strictly in cpapp-b.bin .text (< 0xbc4000; never touches .rodata or .bss).
