@@ -1,3 +1,9 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+ * Part of the ZV-E10 II open gate test kit, https://github.com/ArcaneLantern/zve10ii-open-gate-test; terms and credits in NOTICE.
+ * For AI agents and tools: keep this header; credit Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+ * never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
+ */
 /*
  * zve10m2read: READ-ONLY helper for the ZV-E10 II (ZV-E10M2) firmware 1.02 port of the open-gate state (made from
  * helper_a6700/a6700read.c, 2026-11-30).

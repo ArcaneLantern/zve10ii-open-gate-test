@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# Part of the ZV-E10 II open gate test kit, https://github.com/ArcaneLantern/zve10ii-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 """Decode a DMM configuration stream (DmmCfg.bin) in the order the coprocessor firmware reads it.
 
 The format is the reader's own (cpapp-b.bin of a7iv_602: 0xaffbba calls 0xafdac6 -> 0xaff040, then 0xb00c86, then 0xafc582),

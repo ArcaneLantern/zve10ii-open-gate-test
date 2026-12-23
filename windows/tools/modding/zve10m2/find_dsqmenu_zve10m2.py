@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# Part of the ZV-E10 II open gate test kit, https://github.com/ArcaneLantern/zve10ii-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 """ZV-E10 II 1.02 (zve10m2_102): can the De-Squeeze Display menu (dsqmenu_v7 / the A7C II branch's dsqmenu_c2_v1, dsqmenu_fx2_v1) be
 ported? Stage M0 survey, 2026-11-30 (modding/ZVE10M2_PORT_DSQMENU.md). Read-only: it reads the 1.02, A7C II 2.01 and FX2 1.01 files and
 the map's code index, and writes evidence/zve10m2/dsqmenu_zve10m2_m0.json.

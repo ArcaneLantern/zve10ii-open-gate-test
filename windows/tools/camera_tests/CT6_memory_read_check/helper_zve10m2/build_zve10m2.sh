@@ -1,4 +1,9 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# Part of the ZV-E10 II open gate test kit, https://github.com/ArcaneLantern/zve10ii-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 # Build the ZV-E10 II read-only helper. usage: build_zve10m2.sh check|dump <out file>
 # Same pinned flags as helper_a6700/build_a6700.sh (helper/rebuild.sh); linked against the ZV-E10 II 1.02 libsencore.so for its three imports.
 set -e

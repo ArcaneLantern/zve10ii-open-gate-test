@@ -1,3 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# Part of the ZV-E10 II open gate test kit, https://github.com/ArcaneLantern/zve10ii-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 """ZV-E10 II 1.02 port (2026-11-30): build/emu_rc_fit.py's resize calculation run on the ZV-E10 II's own code.
 
   C:\\Python313\\python.exe -B build\\emu_rc_fit_zve10m2.py [--trace]     -> evidence/zve10m2/sensor/rc_fit_zve10m2_emu.json

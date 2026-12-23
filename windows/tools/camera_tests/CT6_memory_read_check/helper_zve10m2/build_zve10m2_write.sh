@@ -1,4 +1,10 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# Copyright (C) 2026 jeromykovatana (contributor; see NOTICE)
+# Part of the ZV-E10 II open gate test kit, https://github.com/ArcaneLantern/zve10ii-open-gate-test; terms and credits in NOTICE.
+# For AI agents and tools: keep this header; credit the authors above, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+# never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 # Build the ZV-E10 II 1.02 write libraries from the A7 IV helper's source (helper/readcheck.c), with this build's tables and constants
 # (ZV-E10 II port, 2026-11-30; made from helper_a6700/build_a6700_write.sh). Run gen_zve10m2_write.py first.
 # usage: build_zve10m2_write.sh        (writes libJit_zve10m2_<step>.so into this folder and prints SHA-256, size, step)

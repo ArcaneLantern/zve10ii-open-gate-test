@@ -4,6 +4,10 @@
  "title": "ZV-E10 II open gate (kit 0.4)",
  "version": "0.4",
  "subtitle": "Firmware 1.02 · UNTESTED on a ZV-E10 II · memory only: a cold boot (battery out for 10 seconds) returns the camera to stock",
+ "kit_name": "ZV-E10 II open gate test kit",
+ "kit_version": "0.4",
+ "kit_build": "c7a52395f42e8df4b6828048bb517565",
+ "contributors": "jeromykovatana, Maximapple, leogenot (macOS layer), gsaintmartin (Linux layer); details in NOTICE",
  "apply": "windows/tools/camera_tests/CT6_memory_read_check/zve10m2_apply.py",
  "sessions": "windows/camera_private",
  "python": {
