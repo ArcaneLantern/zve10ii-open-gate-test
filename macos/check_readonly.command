@@ -1,9 +1,9 @@
 #!/bin/bash
 # ZV-E10 II (firmware 1.02): read-only check of the open-gate sites and the panel types. Verdict READY / NOT READY.
 # READ-ONLY: nothing in the camera's memory or settings is changed. Extra options are passed on, e.g.  --dry-run  --selftest
-VERSION="0.2"
+VERSION="0.4"
 printf '\033]0;%s\007' "ZV-E10 II open gate check readonly - kit $VERSION"
-echo "==== ZV-E10 II open gate check readonly, kit $VERSION: zve10m2_run.py check; check c9b06323 ===="
+echo "==== ZV-E10 II open gate check readonly, kit $VERSION: zve10m2_run.py check; check f4bfd5a2 ===="
 cd "$(dirname "$0")" || exit 1
 case " $* " in
   *" --dry-run "*|*" --selftest "*) "$PWD/run.sh" run check "$@"; rc=$?; echo "(ZV-E10 II open gate check readonly, kit $VERSION, finished)"; exit $rc ;;

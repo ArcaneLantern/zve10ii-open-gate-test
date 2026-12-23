@@ -1,3 +1,5 @@
+# The saved 5.7K setting (kit 0.4): its cause was found by jeromykovatana (https://github.com/jeromykovatana; fx30-open-gate-test issue 31).
+# Their zve10ii-open-gate-test pull request 15 has the same one-instruction form, for that camera.
 """Run the built ZV-E10 II 1.02 write libraries (build_zve10m2_write.sh) in Unicorn against a model camera. Offline; no camera. (ZV-E10 II port, 2026-11-30)
 
   C:\\Python313\\python.exe -B emu_zve10m2_write.py
@@ -425,7 +427,7 @@ def main():
             m.write(t_ + 8 * k, struct.pack("<2HI", w, h, mid))
         return m
     wd = {}
-    for name, s_apply, s_back in (("outsz2560_zve10m2_v1", "L16", "L17"), ("og57cp_zve10m2_v1", "K16", "K17"), ("lcdfill_zve10m2_v1", "S16", "S17")):
+    for name, s_apply, s_back in (("outsz2560_zve10m2_v1", "L16", "L17"), ("og57cp_zve10m2_v2", "K16", "K17"), ("lcdfill_zve10m2_v1", "S16", "S17")):
         dwd = design(name)
         w_allowed = {}
         for s in dwd["sites"]:
@@ -468,6 +470,10 @@ def main():
         mem = words_mem()
         r, t = go(La, mem, w_allowed, lose=1)
         ok(not r.bad and "NOT DONE" in t and state(mem, w_allowed) == "stock", f"{s_apply} with the first line write lost: everything put back")
+    # ---- 2026-12-23: the unit-count byte that the camera saves: K16 leaves it alone, the clear step UC16 puts 0 back for a 3
+    import emu_saved57
+    emu_saved57.cases(ok, go, words_mem, image, 0x15FF090, ("UC16 (units0_zve10m2_v1)", design("units0_zve10m2_v1"), lib("UC16")),
+                      [("K16 / K17 (og57cp_zve10m2_v2)", design("og57cp_zve10m2_v2"), lib("K16"), lib("K17"))])
     both = {a: tuple(sorted(set(wd["L16"][1].get(a, ())) | set(wd["K16"][1].get(a, ())))) for a in set(wd["L16"][1]) | set(wd["K16"][1])}
     mem = words_mem()
     go(lib("L16"), mem, wd["L16"][1])

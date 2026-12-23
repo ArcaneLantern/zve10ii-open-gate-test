@@ -1,3 +1,5 @@
+# The saved 5.7K setting (kit 0.4): its cause was found by jeromykovatana (https://github.com/jeromykovatana; fx30-open-gate-test issue 31).
+# Their zve10ii-open-gate-test pull request 15 has the same one-instruction form, for that camera.
 """ZV-E10 II (ZV-E10M2) firmware 1.02: run one of the two READ-ONLY helper libraries, or one write step, and save what it reports.
 
   python zve10m2_run.py check --dry-run | --selftest
@@ -41,8 +43,8 @@ HEADER_ID = "ZV-E10M2 1.02"                    # what this kit's read helper say
 S3 = HERE / "helper_zve10m2"                   # this kit's folder (the name S3 is kept from s3_run.py)
 READ_LABELS = ("zve10m2read_v1 ",)             # read helpers whose READY verdict an apply accepts
 PANEL_NAMES = {1: "16:9", 2: "4:3", 3: "3:2"}
-PINS = {"check": ("libJit_zve10m2_check.so", "c9b0632342bc964a9fa15c702cefab387ab20dac325cad894eceb849e937c3e1"),      # zve10m2read_v1 (2026-11-30)
-        "dump": ("libJit_zve10m2_dump.so", "e1b2324ed2a800edb35f687f176b3cbfb380f79466ad7792b17569d43a900dba")}
+PINS = {"check": ("libJit_zve10m2_check.so", "f4bfd5a2a4b0d63c5a90bd8345ce4778c130a3bac8819f848562a73ffc4ccca4"),      # zve10m2read_v1 (2026-11-30)
+        "dump": ("libJit_zve10m2_dump.so", "62d28bee764924d5d5a1985856ae7c53810439f3441c3c71c367e41d8671c7de")}
 LEVELS = {"check": 101, "dump": 102}              # numbers outside the A7 IV runner's own levels: none of its level-specific code runs
 # THE WRITE STEPS. Each is one library built from the A7 IV helper's write code with this camera's tables (helper_zve10m2/build_zve10m2_write.sh).
 # They change the running camera's memory until a cold boot. They are run through zve10m2_apply.py, never by a launcher of the read-only kit.
@@ -85,10 +87,10 @@ WRITE_STEPS = {
            "put back the screen words lcdfill_zve10m2_v1"),
     # The 5.76K state: K16 / K19 take the place of L16 / L19 (they share words with them and refuse while those are applied). J19 = K19
     # without the nine MP4 size sites (--no-meta); K20 puts back either.
-    "K16": ("libJit_zve10m2_K16.so", "b553099c172836121373bbeac9a749822f551c696a7ae0d7a4b2377e0e56674d",
-           "apply the 5.76K coprocessor words og57cp_zve10m2_v1 (output 5760x3840, four scaler units, the larger output buffer: 5 words)"),
-    "K17": ("libJit_zve10m2_K17.so", "afc40ab84bf8a2fc286d2c539ef49b22f66101d8e90b27425ee95b83893a9a01",
-           "put back the 5.76K coprocessor words og57cp_zve10m2_v1"),
+    "K16": ("libJit_zve10m2_K16.so", "cedc1b12cdedff5b209e97815e42bfc95f4d21d0d1643ef21e06f2e05a923823",
+           "apply the 5.76K coprocessor words og57cp_zve10m2_v2 (output 5760x3840, four scaler units [one instruction of the coprocessor's rule; nothing the camera saves], the larger output buffer: 5 words)"),
+    "K17": ("libJit_zve10m2_K17.so", "a76ddde42f25c0e8579e66969bdad78af93719b40706f7778189bd39ac58a7d1",
+           "put back the 5.76K coprocessor words og57cp_zve10m2_v2"),
     "K19": ("libJit_zve10m2_K19.so", "6c1ea5ffac04030b619b73063a327f3e955883b0821249a962ec8487288c085a",
            "apply the 5.76K encoder-side design ogfile57r300m1_zve10m2_v4 (296 + 14 sites: 5760x3840 at 24p / 25p, 300 Mbps, no B frames, MP4 headers at 5760x3840)"),
     "K20": ("libJit_zve10m2_K20.so", "0d365c13ca7ee4710d3525619d9727e957efbc0b976a5bd4ea16786060610649",
@@ -113,13 +115,31 @@ WRITE_STEPS = {
     "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
             "put back novdpanic_zve10m2_v1"),
 }
+# 2026-12-23, THE SAVED 5.7K SETTING. Until kit 0.4 the step K16 set byte 0x15ff090 to 3 (how many scaler units the camera uses). The camera saves that byte at a
+# switch-off (item 0x30072) and loads it at every start, so it outlived a battery pull, and with 3 the rule that reads it (0x483950) ends in its FATAL for modes
+# that run on fewer units. K16 now changes one instruction of that rule (0x48399c) and leaves the byte alone; UC16 puts the byte back to the camera's own 0,
+# only if it reads 3. There is no UC17: it would write the 3. Emulated only.
+WRITE_STEPS["UC16"] = ("libJit_zve10m2_UC16.so", "6c8ed0a93478e1b22c98b6a76edd4d9464e04b785bb8f461cb81e144fd564a0d",
+                       "the saved scaler unit-count setting back to the camera's own 0, if a kit before 0.4 left it at 3 (units0_zve10m2_v1)")
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800}[k[0]] + int(k[1:])
-               for k in WRITE_STEPS})
+               for k in WRITE_STEPS if k != "UC16"})
+LEVELS["UC16"] = 2616
+
+
+def step_level(k):
+    """The helper level of a step's library: the digits after its letters (K16: 16, UC16: 16)."""
+    return k.lstrip("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+
+
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)
 # Libraries of earlier builds a cut-off run could have left on the service partition (R.KNOWN_LIBS).
 EARLIER_LIBS = {
+    "b553099c172836121373bbeac9a749822f551c696a7ae0d7a4b2377e0e56674d": "step K16 of a kit before 0.4",
+    "afc40ab84bf8a2fc286d2c539ef49b22f66101d8e90b27425ee95b83893a9a01": "step K17 of a kit before 0.4",
+    "c9b0632342bc964a9fa15c702cefab387ab20dac325cad894eceb849e937c3e1": "the read-only check of a kit before 0.4",
+    "e1b2324ed2a800edb35f687f176b3cbfb380f79466ad7792b17569d43a900dba": "the read-only dump of a kit before 0.4",
     "69344a1029b4b540cc5a945e62b631f4fcb7b889303b5d6979d8e625fa6c1302": "earlier kit 0.2 read-only dump (zve10m2read_v1)",
 }
 EXTRA_LIBS = {}                                   # --remove-library: one more file, named by its SHA-256 on the command line
@@ -142,7 +162,7 @@ def write_result(data):
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % step_level(WHICH)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
@@ -456,7 +476,7 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model ZV-E10 II: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_zve10m2/emu_zve10m2_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (step_level(WHICH), step_level(WHICH))
         return text.encode(), "canned"
     try:
         import emu_zve10m2

@@ -1,3 +1,5 @@
+# The saved 5.7K setting (kit 0.4): its cause was found by jeromykovatana (https://github.com/jeromykovatana; fx30-open-gate-test issue 31).
+# Their zve10ii-open-gate-test pull request 15 has the same one-instruction form, for that camera.
 """Write zve10m2_expected.h for zve10m2read.c from the ZV-E10 II 1.02 files and the port designs (ZV-E10 II port, 2026-11-30).
 
   C:\\Python313\\python.exe -B gen_zve10m2.py
@@ -49,7 +51,7 @@ MATRIX, MATRIX_ROWS, MROW, COLMAP, IDS, NMODES = 0x105C060, 154, 20, 0x105CC7C, 
 SHADOW = (0x114A9F8, 0x114AE14)
 RECS, REC = 0x21A7E44, 0x170
 SIZE_TABLE, UNIT_COUNT = 0x15FEE5C, 0x15FF090
-SENSOR, SENSORA, DMM, OUTSZ, K16, SCREEN = "ogsq_zve10m2_v1", "ogsqa_zve10m2_v1", "dmmwb_zve10m2_v1", "outsz2560_zve10m2_v1", "og57cp_zve10m2_v1", "lcdfill_zve10m2_v1"
+SENSOR, SENSORA, DMM, OUTSZ, K16, SCREEN = "ogsq_zve10m2_v1", "ogsqa_zve10m2_v1", "dmmwb_zve10m2_v1", "outsz2560_zve10m2_v1", "og57cp_zve10m2_v2", "lcdfill_zve10m2_v1"
 # the main-processor designs, in the order of the helper's DESIGNS mask (bit k = design k), each with the step that applies it, and the
 # variant without its MP4 header sites (N19 = L19's v1, J19 = K19's v3): the PC reads those states from these designs' spans
 MP_DESIGNS = (("ogfile2560_hs_s_zve10m2_v2", "L19"), ("ogfile57r300m1_zve10m2_v4", "K19"))
@@ -61,6 +63,7 @@ PANEL_REAR, PANEL_SECOND = 0x16D7B48, 0x16D7C78       # panel-type bytes (ZVE10M
 FRAME_TABLES = {"cpActAfWindow": 0xE37618, "cpActTrackingFrame": 0xE37690}   # 3 rows x 5 aspect columns x (x, y, w, h) u16
 # The pages the dump reads beyond the register shadow's and the display pages (those come from lcd_regions_zve10m2.json):
 DUMP_FIXED = (("matrix", 0x105C000, 1), ("sizetable", 0x15FE000, 2), ("records", 0x21A7000, 4),
+              ("unitrule", 0x483000, 1),              # the split rule's page: the instruction that K16 changes (og57cp_zve10m2_v2)
               # tomco.txt 1.02 (nflasha8): klog_addr 0xE0000 size 0x20000, boottime_addr 0xC0000 (the first 8 of its 32 pages, as the A6700)
               ("kprint", 0xE0000, 32), ("bootlog", 0xC0000, 8),
               # the memory manager: its page of pointers (workspace 0x1638724, unit objects 0x1638278), the unit records' page with the four
@@ -210,7 +213,7 @@ def main():
         sites.append((f"outsize_guard{k}", int(g["ram_address"], 16), bytes.fromhex(g["bytes"]), None, None, 1))
     for k, s in enumerate(k16["sites"]):                  # soft: RAM tables; one of them is the output-size word with another target
         sites.append((f"k16_word{k}", int(s["ram_address"], 16), bytes.fromhex(s["old"]), bytes.fromhex(s["new"]), None, 1))
-    assert any(int(s["ram_address"], 16) == UNIT_COUNT for s in k16["sites"])
+    assert not any(int(s["ram_address"], 16) == UNIT_COUNT for s in k16["sites"])      # the camera saves that byte: no step may write it (its page is dumped)
     for k, s in enumerate(sc["sites"]):                   # soft: the screen step is optional (apply --no-screen); reported, not counted
         a, old = int(s["ram_address"], 16), bytes.fromhex(s["old"])
         if BASE <= a < BASE + len(cp):

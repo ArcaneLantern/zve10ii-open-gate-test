@@ -1,0 +1,78 @@
+{
+ "design": "og57cp_zve10m2_v2",
+ "build": "zve10m2_102",
+ "title": "og57cp_zve10m2_v1 without the saved scaler unit-count byte: one instruction of the split rule in its place",
+ "kind": "ram_words",
+ "artifact": "cpapp-b.bin, RAM only (the instruction is in the file; the other words are tables the coprocessor builds after start-up)",
+ "artifact_sha256": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c",
+ "summary": {
+  "sites": 5,
+  "bytes": 20,
+  "output_size": [
+   5760,
+   3840
+  ]
+ },
+ "generated_by": "build/build_og57cp_volatile.py",
+ "ported_from": "og57cp_zve10m2_v1",
+ "split_rule": "0x483950",
+ "saved_byte_left_alone": "0x15ff090",
+ "status": "built; emulated only",
+ "sites": [
+  {
+   "ram_address": "0x48399c",
+   "old": "0221002c",
+   "new": "0421002c"
+  },
+  {
+   "ram_address": "0x2184454",
+   "old": "50641802",
+   "new": "28651802"
+  },
+  {
+   "ram_address": "0x2184450",
+   "old": "46040000",
+   "new": "3f040000"
+  },
+  {
+   "ram_address": "0x15feea8",
+   "old": "d9020000",
+   "new": "3f040000"
+  },
+  {
+   "ram_address": "0x15feea4",
+   "old": "000f7008",
+   "new": "8016000f"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x48398c",
+   "bytes": "04210ce00121062d08bf022107e00222"
+  },
+  {
+   "ram_address": "0x4839a0",
+   "bytes": "18bf0421002808bf11464ff28002c0f2"
+  },
+  {
+   "ram_address": "0x4839b0",
+   "bytes": "5f12127c013ad3b2022b03d851b215a2"
+  },
+  {
+   "ram_address": "0x2184448",
+   "bytes": "4504000048641802"
+  },
+  {
+   "ram_address": "0x2184528",
+   "bytes": "9804000028651802"
+  },
+  {
+   "ram_address": "0x2186528",
+   "bytes": "f2050000ffffffff"
+  },
+  {
+   "ram_address": "0x15fee9c",
+   "bytes": "000f70083e040000"
+  }
+ ]
+}

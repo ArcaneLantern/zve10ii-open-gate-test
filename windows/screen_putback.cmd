@@ -1,10 +1,10 @@
 @echo off
-set "VERSION=0.2"
+set "VERSION=0.4"
 title ZV-E10 II open gate screen putback - kit %VERSION%
 rem ZV-E10 II (firmware 1.02): put back only the screen step (S17).
 rem UNTESTED ON A ZV-E10 II. WRITES into the camera's memory (not firmware, not settings). A cold boot (battery out for 10 seconds) returns it to stock; so does a restart of the camera core. Whether the power switch alone does is not known on the ZV-E10 II: keep the camera switched on.
 cd /d "%~dp0"
-echo ==== ZV-E10 II open gate screen putback, kit %VERSION%: zve10m2_apply.py screen-putback (73bd464e558c); S17 45c76d58 ====
+echo ==== ZV-E10 II open gate screen putback, kit %VERSION%: zve10m2_apply.py screen-putback (395c5ed65b47); S17 45c76d58 ====
 if not exist ".venv\Scripts\python.exe" (
   echo Python environment missing: run setup.cmd first.
   pause

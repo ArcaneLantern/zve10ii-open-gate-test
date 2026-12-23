@@ -1,0 +1,41 @@
+{
+ "design": "units0_zve10m2_v1",
+ "build": "zve10m2_102",
+ "title": "The saved scaler unit-count byte back to the camera's own 0, where an earlier 5.7K step left a 3",
+ "kind": "ram_words",
+ "generated_by": "build/build_og57cp_volatile.py",
+ "split_rule": "0x483950",
+ "levels": [
+  16
+ ],
+ "status": "built; emulated only",
+ "sites": [
+  {
+   "ram_address": "0x15ff090",
+   "old": "03000000",
+   "new": "00000000"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x15ff088",
+   "bytes": "0000000000000000"
+  },
+  {
+   "ram_address": "0x15ff094",
+   "bytes": "00000000"
+  },
+  {
+   "ram_address": "0x48398c",
+   "bytes": "04210ce00121062d08bf022107e00222"
+  },
+  {
+   "ram_address": "0x4839a0",
+   "bytes": "18bf0421002808bf11464ff28002c0f2"
+  },
+  {
+   "ram_address": "0x4839b0",
+   "bytes": "5f12127c013ad3b2022b03d851b215a2"
+  }
+ ]
+}

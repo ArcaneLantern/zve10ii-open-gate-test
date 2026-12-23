@@ -1,7 +1,7 @@
 #!/bin/bash
 # The desktop window of this kit: the launchers' applies with buttons and boxes (desktop/README.md). Run setup.command first.
 # Needs a Python with Tk 8.6 (python.org's installer has it).
-VERSION="0.2"
+VERSION="0.4"
 printf '\033]0;%s\007' "ZV-E10 II window - kit $VERSION"
 echo "==== ZV-E10 II window, kit $VERSION ===="
 cd "$(dirname "$0")" || exit 1

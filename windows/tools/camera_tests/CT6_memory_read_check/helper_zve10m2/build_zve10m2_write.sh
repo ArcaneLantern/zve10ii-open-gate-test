@@ -12,9 +12,11 @@
 #   level 19/20 steps   av-cam.bin at physical 0x401000000 (kemco.txt: memrsv=0x01000000@0x401000000:ex)
 # Steps: L = open gate (13/14 raw write buffer, 5/6 sensor side, 16/17 output size, 19/20 encoder side with the MP4 header heights);
 # N19 = the encoder side without the heights (--no-meta; put back by L20); S16/S17 = the screen words (lcdfill_zve10m2_v1); K16/K17 and
-# K19/K20 = the 5.76K coprocessor words and encoder side (ogfile57r300m1_zve10m2_v4: 300 Mbps, no B frames); J19 = K19 without the nine MP4
+# K19/K20 = the 5.76K coprocessor words (og57cp_zve10m2_v2) and encoder side (ogfile57r300m1_zve10m2_v4: 300 Mbps, no B frames); J19 = K19 without the nine MP4
 # size sites (--no-meta; put back by K20). R16/R17 = keeprec_zve10m2_v1 (drvparam vtable +0x10 -> stock ret0 stub); P16/P17 =
 # novdpanic_zve10m2_v1 (diagnostic-only CAM_VD_SEQUENCE .bss debug flag bit 6). The De-Squeeze menu (U37/U38) is built by helper_pp/build_pp.sh.
+# UC16 (2026-12-23) = units0_zve10m2_v1, the saved unit-count setting 0x15ff090 from the 3 that K16 wrote until kit 0.4 back to the camera's own 0
+# (level 16 only: a level 17 of it would write the 3).
 set -e
 H="$(cd "$(dirname "$0")" && pwd)"
 ZIG_PYTHON="${ZIG_PYTHON:-../../../work/venv_zig/Scripts/python.exe}"
@@ -24,7 +26,7 @@ cd "${RC_DIR:-$H/../helper}"
 CC=("$ZIG_PYTHON" -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
     -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -Wl,-soname,libJit.so -Wl,--no-undefined -Wl,-z,now -g0 -s -Wl,-z,max-page-size=4096)
 AV=-DAVCAM_PHYS=0x401000000UL
-ALL_STEPS="L13 L14 L5 L6 W5 W6 L16 L17 S16 S17 K16 K17 R16 R17 P16 P17 L19 L20 N19 K19 K20 J19"
+ALL_STEPS="L13 L14 L5 L6 W5 W6 L16 L17 S16 S17 K16 K17 UC16 R16 R17 P16 P17 L19 L20 N19 K19 K20 J19"
 STEPS="${ONLY_STEPS:-$ALL_STEPS}"
 want_step() {
   [ -z "${ONLY_STEPS:-}" ] || [[ " $ONLY_STEPS " == *" $1 "* ]]
@@ -52,7 +54,7 @@ for L in 16 17; do
     "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_outsz2560_zve10m2_v1.h"' readcheck.c "$SEN" -o "$OUT/libJit_zve10m2_L$L.so"
   fi
   if want_step "K$L"; then
-    "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_og57cp_zve10m2_v1.h"' readcheck.c "$SEN" -o "$OUT/libJit_zve10m2_K$L.so"
+    "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_og57cp_zve10m2_v2.h"' readcheck.c "$SEN" -o "$OUT/libJit_zve10m2_K$L.so"
   fi
   if want_step "S$L"; then
     "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_lcdfill_zve10m2_v1.h"' readcheck.c "$SEN" -o "$OUT/libJit_zve10m2_S$L.so"
@@ -64,6 +66,9 @@ for L in 16 17; do
     "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_novdpanic_zve10m2_v1.h"' readcheck.c "$SEN" -o "$OUT/libJit_zve10m2_P$L.so"
   fi
 done
+if want_step "UC16"; then
+  "${CC[@]}" -DLEVEL=16 '-DWORDS_H="expected_words_units0_zve10m2_v1.h"' readcheck.c "$SEN" -o "$OUT/libJit_zve10m2_UC16.so"
+fi
 for L in 19 20; do
   if want_step "L$L"; then
     "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile2560_hs_s_zve10m2_v2.h"' $AV readcheck.c -o "$OUT/libJit_zve10m2_L$L.so"

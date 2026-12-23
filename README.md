@@ -1,7 +1,7 @@
 # Sony ZV-E10 II (ZV-E10M2) open gate test kit — firmware 1.02
 
 **UNTESTED. Nothing in this kit has run on a ZV-E10 II.** Every step was built from the ZV-E10 II's own firmware 1.02 files and checked
-in emulation only. It is a test kit for people who accept that. This is kit 0.2; every launcher shows the kit version when it starts.
+in emulation only. It is a test kit for people who accept that. This is kit 0.4; every launcher shows the kit version when it starts.
 
 What it aims for: a true **3840 x 2560 (3:2) recording of the whole APS-C sensor** in XAVC HS 4K and XAVC S 4K at 24p (23.98p), or 25p
 on a PAL camera, with the rear screen showing the picture at 3:2. A second state records **5760 x 3840** (300 Mbps, no B frames).
@@ -9,6 +9,8 @@ Kit 0.2 adds a **De-Squeeze Display menu** for anamorphic lenses (below).
 
 Everything is written into the running camera's **memory** over USB. Nothing is written to the firmware or to the settings. A cold boot
 (battery out for 10 seconds) returns the camera to stock.
+
+**If you used 5.7K (5760 x 3840) from a kit before 0.4, clear one setting the camera saved** (taking the battery out does not): see "The saved 5.7K setting" below. With it left behind, S&Q in HD at 240 fps restarted a tester's FX30.
 
 ## Where it comes from
 
@@ -88,7 +90,7 @@ TO DO. If a run stops at its second step saying the camera may not take a second
    3840 x 2160), `open_gate_apply_a6700_window`, `open_gate_apply_dsq_menu` (with the De-Squeeze Display menu).
 4. **`open_gate_putback`** (or a cold boot) returns to stock.
 5. Optional: **`open_gate_57k_apply`** (from a cold boot): 5760 x 3840 files, 300 Mbps, no B frames. `open_gate_57k_putback` or a cold
-   boot returns to stock. It cannot be mixed with `open_gate_apply`.
+   boot returns to stock. It cannot be mixed with `open_gate_apply`. If you used it from a kit before 0.4, run `clear_5.7k_setting` once (below).
 
 If `open_gate_apply` does not work, the two diagnostics show which step a camera does not take (neither is a state to shoot with):
 `test1_sensor_window` (raw buffer + sensor window only: expected a steady picture and 3840 x 2160 clips holding the 3:2 window squeezed)
@@ -100,6 +102,27 @@ anything and tells you to use `open_gate_apply_no_screen`; please report the pan
 
 If the camera restarts or freezes: do **not** pull the battery or switch it off (that wipes the logs). Replug USB and run `dump_info`,
 then send the folder (see below).
+
+## The saved 5.7K setting: clear it once (kit 0.4)
+
+**If this camera ever had 5.7K from a kit before 0.4, do this once:**
+
+1. Take the battery out for 10 seconds, put it back, and switch on with the dial on stills.
+2. Run `windows/clear_5.7k_setting.cmd`, `macos/clear_5.7k_setting.command` or `linux/clear_5.7k_setting.sh` (in the desktop window it is "Clear the saved 5.7K setting").
+3. When it is done, unplug USB and switch the camera off **with the power switch**. Wait 10 seconds.
+4. To check: take the battery out for 10 seconds, switch on, and run it once more. It must say "nothing to do".
+
+**Why.** The 5.7K step in earlier kits set one byte that tells the camera how many scaler units to use. The camera saves that byte when you switch it off and loads it at every start, so **taking the battery out does not clear it**. With it left behind, a picture mode that runs on fewer scaler units can restart the camera: on a tester's FX30, **S&Q in HD at 240 fps** did ([the report](https://github.com/ArcaneLantern/fx30-open-gate-test/issues/31)). Setting the byte to 0 over USB and switching off with the power switch cured that FX30 on 17 December 2026.
+
+**What changed in kit 0.4.** The step now changes one instruction of the camera's own rule in memory instead, and writes nothing that the camera saves: taking the battery out undoes all of it. The clearing step writes 0 only if the byte reads 3, and nothing in any other case.
+
+**Emulated only.** Neither the new form of the step nor the clearing step has run on a camera yet. No step of this kit has. If a recording fails or the picture is wrong with kit 0.4, please say so and send the session folder.
+
+The 5.7K put-back launchers end with the same clearing step, so they also undo the step of an earlier kit.
+
+**The phone app is older than this change.** `android/ZVE10II-OpenGate.apk` still uses the earlier step for the sizes above 4K and cannot clear the setting. Until a new app is published, use the computer launchers for those sizes, and clear the setting from a computer if you have used the app for them.
+
+The cause was found by [jeromykovatana](https://github.com/jeromykovatana). This camera's form of the instruction change is also theirs ([zve10ii-open-gate-test pull request 15](https://github.com/ArcaneLantern/zve10ii-open-gate-test/pull/15)).
 
 ## While it is applied
 

@@ -469,7 +469,7 @@ class TestZve10m2KeepRecPlanAndPins(unittest.TestCase):
         self.assertEqual(za.plan(mk("apply")), ("L13", "L5", "L16", "L19", "S16"))
         self.assertEqual(za.plan(mk("putback")), ("S17", "L20", "L17", "L6", "L14"))
         self.assertEqual(za.plan(mk("apply57")), ("L13", "L5", "K16", "K19", "S16"))
-        self.assertEqual(za.plan(mk("putback57")), ("S17", "K20", "K17", "L6", "L14"))
+        self.assertEqual(za.plan(mk("putback57")), ("S17", "K20", "K17", "L6", "L14", "UC16"))      # kit 0.4: UC16 clears the saved unit-count byte, last
         self.assertEqual(za.plan(mk("test1")), ("L13", "L5"))
         self.assertEqual(za.plan(mk("test2")), ("L13", "L5", "L16"))
 
@@ -478,7 +478,7 @@ class TestZve10m2KeepRecPlanAndPins(unittest.TestCase):
         self.assertEqual(za.plan(mk("apply", keep_records=True, a6700_window=True)), ("L13", "W5", "R16", "L16", "L19", "S16"))
         self.assertEqual(za.plan(mk("apply", keep_records=True, dsq_menu=True)), ("L13", "L5", "R16", "L16", "L19", "S16", "U37"))
         self.assertEqual(za.plan(mk("putback", keep_records=True)), ("S17", "L20", "L17", "R17", "L6", "L14"))
-        self.assertEqual(za.plan(mk("putback57", keep_records=True, a6700_window=True)), ("S17", "K20", "K17", "R17", "W6", "L14"))
+        self.assertEqual(za.plan(mk("putback57", keep_records=True, a6700_window=True)), ("S17", "K20", "K17", "R17", "W6", "L14", "UC16"))
         self.assertEqual(za.plan(mk("test1", keep_records=True)), ("L13", "L5", "R16"))
 
         # --no-vdseq-panic appends P16 on apply/test and prepends P17 on putback

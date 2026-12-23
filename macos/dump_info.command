@@ -1,9 +1,9 @@
 #!/bin/bash
 # ZV-E10 II (firmware 1.02): read-only dump of facts for the port (the logs that show a restart, tables, memory map).
 # READ-ONLY: nothing in the camera's memory or settings is changed. Extra options are passed on, e.g.  --dry-run  --selftest
-VERSION="0.2"
+VERSION="0.4"
 printf '\033]0;%s\007' "ZV-E10 II open gate dump info - kit $VERSION"
-echo "==== ZV-E10 II open gate dump info, kit $VERSION: zve10m2_run.py dump; dump e1b2324e ===="
+echo "==== ZV-E10 II open gate dump info, kit $VERSION: zve10m2_run.py dump; dump 62d28bee ===="
 cd "$(dirname "$0")" || exit 1
 case " $* " in
   *" --dry-run "*|*" --selftest "*) "$PWD/run.sh" run dump "$@"; rc=$?; echo "(ZV-E10 II open gate dump info, kit $VERSION, finished)"; exit $rc ;;

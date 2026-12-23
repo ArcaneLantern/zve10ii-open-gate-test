@@ -189,8 +189,8 @@ static const unsigned char B183[] = {0,15,112,8};
 static const unsigned char B184[] = {0,15,0,10};
 static const unsigned char B185[] = {0,15,112,8,62,4,0,0};
 static const unsigned char B186[] = {217,2,0,0};
-static const unsigned char B187[] = {0,0,0,0};
-static const unsigned char B188[] = {3,0,0,0};
+static const unsigned char B187[] = {2,33,0,44};
+static const unsigned char B188[] = {4,33,0,44};
 static const unsigned char B189[] = {80,100,24,2};
 static const unsigned char B190[] = {40,101,24,2};
 static const unsigned char B191[] = {70,4,0,0};
@@ -302,7 +302,7 @@ static const struct cp_site cp_sites[] = {
     {"outsize", 0x15feea4, 4, B183, B184, 0, 1},
     {"outsize_guard0", 0x15fee9c, 8, B185, 0, 0, 1},
     {"outsize_guard1", 0x15feea8, 4, B186, 0, 0, 1},
-    {"k16_word0", 0x15ff090, 4, B187, B188, 0, 1},
+    {"k16_word0", 0x48399c, 4, B187, B188, 0, 1},
     {"k16_word1", 0x2184454, 4, B189, B190, 0, 1},
     {"k16_word2", 0x2184450, 4, B191, B192, 0, 1},
     {"k16_word3", 0x15feea8, 4, B193, B194, 0, 1},
@@ -329,6 +329,7 @@ static const struct dump_range dump_ranges[] = {
     {"matrix", 0x105c000, 1},
     {"sizetable", 0x15fe000, 2},
     {"records", 0x21a7000, 4},
+    {"unitrule", 0x483000, 1},
     {"kprint", 0xe0000, 32},
     {"bootlog", 0xc0000, 8},
     {"dmmglobals", 0x1638000, 1},

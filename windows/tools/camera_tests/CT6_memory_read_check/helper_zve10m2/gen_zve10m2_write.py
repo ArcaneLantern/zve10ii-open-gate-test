@@ -1,3 +1,5 @@
+# The saved 5.7K setting (kit 0.4): its cause was found by jeromykovatana (https://github.com/jeromykovatana; fx30-open-gate-test issue 31).
+# Their zve10ii-open-gate-test pull request 15 has the same one-instruction form, for that camera.
 """Write the headers the A7 IV helper (helper/readcheck.c) needs to carry the ZV-E10 II 1.02 designs (ZV-E10 II port, 2026-11-30).
 
   C:\\Python313\\python.exe -B gen_zve10m2_write.py
@@ -194,8 +196,19 @@ def dmm_header(name="dmmwb_zve10m2_v1"):
     return len(sites), [hex(r) for r, _ in parents], per_group
 
 
+# og57cp_zve10m2_v2 (2026-12-23) changes one instruction of the split rule 0x483950 (UNIT_RULE; its guards are the 48 code bytes around it). v1 set the
+# unit-count byte 0x15ff090 that the rule reads to 3 instead. The camera saves that byte (item 0x30072), so it outlived a battery pull; units0_zve10m2_v1 puts
+# it back to 0 (level 16 only: level 17 would write the 3). No other design may touch it.
+UNIT_RULE, UNIT_RULE_CODE, SETTING = (0x48399C, 0x4839A0), (0x48398C, 0x4839C0), (0x15FF090, 0x15FF094)
+SIZE_TABLE, ID_ROWS, KEY_LISTS = (0x15FEE5C, 0x15FEEDC), (0x2183CE0, 0x21847A8), (0x2185CE0, 0x2187CE0)
+
+
 def regions(name, d):
     """Where a words design may have a site, and where only a guard."""
+    if name == "og57cp_zve10m2_v2":
+        return (SIZE_TABLE, UNIT_RULE, ID_ROWS), (UNIT_RULE_CODE, KEY_LISTS)
+    if name == "units0_zve10m2_v1":
+        return (SETTING,), ((0x15FF088, 0x15FF098), UNIT_RULE_CODE)
     if name.startswith(("lcdfill", "lcd32")):
         r = json.loads(LCD_REGIONS.read_text(encoding="utf8"))[name]
         return tuple((int(a, 16), int(b, 16)) for a, b in r["sites"]), tuple((int(a, 16), int(b, 16)) for a, b in r["guards"])
@@ -207,10 +220,8 @@ def regions(name, d):
         assert r["vdseq_dbg_flag"] == (0x15FF164, 0x15FF174) and r["vdseq_check_code"] == (0x481BB8, 0x481C18)
         return (r["vdseq_dbg_flag"],), (r["vdseq_check_code"],)
     assert r["size_table"] == (0x15FEE5C, 0x15FEEDC) and r["unit_count_setting"] == (0x15FF088, 0x15FF098)       # build/emu_size_table.py zve10m2_102
-    if name == "outsz2560_zve10m2_v1":
-        return (r["size_table"],), ()
-    assert name == "og57cp_zve10m2_v1"
-    return (r["size_table"], (0x15FF090, 0x15FF094), r["dmm_id_rows"]), (r["unit_count_setting"], r["dmm_key_lists"])
+    assert name == "outsz2560_zve10m2_v1"
+    return (r["size_table"],), ()
 
 
 def words_header(name):
@@ -247,7 +258,7 @@ if __name__ == "__main__":
     print("dmm header dmmwb_zve10m2_v1:", dmm_header())
     print("sites header ogsq_zve10m2_v1:", sites_header())
     print("sites header ogsqa_zve10m2_v1:", sites_header("ogsqa_zve10m2_v1"))
-    for n in ("outsz2560_zve10m2_v1", "og57cp_zve10m2_v1", "keeprec_zve10m2_v1", "novdpanic_zve10m2_v1") + ((SCREEN,) if SCREEN else ()):
+    for n in ("outsz2560_zve10m2_v1", "og57cp_zve10m2_v2", "units0_zve10m2_v1", "keeprec_zve10m2_v1", "novdpanic_zve10m2_v1") + ((SCREEN,) if SCREEN else ()):
         print("words header %s:" % n, words_header(n))
     try:
         import gen_zve10m2_write_mp as MP                # the main-processor headers (encoder side): the second half of this generator

@@ -16,7 +16,7 @@
   "0x479000": "9547ce731ad3ea289feb552eff93ca25748f3a113775a9371344ee58bf47ae5e",
   "0x920000": "a38b2f010024b1e5561992056174e32cce5fa02d0d0d9e00c10e1cfc120fc5b7"
  },
- "id_pages_unique_against_builds": 18,
+ "id_pages_unique_against_builds": 14,
  "cp_sites": [
   {
    "name": "record_left",
@@ -482,7 +482,7 @@
   },
   {
    "name": "k16_word0",
-   "address": "0x15ff090",
+   "address": "0x48399c",
    "length": 4,
    "soft": 1,
    "targeta": "none"
@@ -616,6 +616,11 @@
    4
   ],
   [
+   "unitrule",
+   "0x483000",
+   1
+  ],
+  [
    "kprint",
    "0xe0000",
    32
@@ -701,7 +706,7 @@
   "ogsqa_zve10m2_v1": "165a36e044458f0265f600cde8f42958e4dba86dad43d61dc6b90605264492b6",
   "dmmwb_zve10m2_v1": "20f8cc4a662988ec5120a9439bea0a5f34bcf5adbd38bcf911738326e03ce427",
   "outsz2560_zve10m2_v1": "4ae0a33f7c45562d45e1d21909d5f6958c4431f4404d0df91dee3b4862099f7d",
-  "og57cp_zve10m2_v1": "a03a59e3067c00fa514b296c4e8bacd795cbc39074622e9833fbca8873c5e899",
+  "og57cp_zve10m2_v2": "b6928f13e5b5c32ef62a9ae59fc01638bae8982de71ab63514adad4b91eda930",
   "lcdfill_zve10m2_v1": "9ab5ad987b5a148c9d04924eddb6bffce586d8c7064d069a26cf283eeec7db07",
   "ogfile2560_hs_s_zve10m2_v2": "e4a3a349063946f5fdc195f00292eae0549030a01e2169e25f86aa455eadc7f0",
   "ogfile57r300m1_zve10m2_v4": "28c5d92afc18f53ef1a2084fc210d0d56ac50409bb5dca1f706d6ceded08a2ec",

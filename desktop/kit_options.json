@@ -1,8 +1,8 @@
 {
  "format": 1,
  "kit": "ZV-E10 II",
- "title": "ZV-E10 II open gate (kit 0.2)",
- "version": "0.2",
+ "title": "ZV-E10 II open gate (kit 0.4)",
+ "version": "0.4",
  "subtitle": "Firmware 1.02 · UNTESTED on a ZV-E10 II · memory only: a cold boot (battery out for 10 seconds) returns the camera to stock",
  "apply": "windows/tools/camera_tests/CT6_memory_read_check/zve10m2_apply.py",
  "sessions": "windows/camera_private",
@@ -128,7 +128,7 @@
    "args": [
     "apply57"
    ],
-   "text": "the 5.76K state (cold boot, Still mode): L13, L5, K16, K19, S16. 5760x3840 files at 24p (25p on PAL), 300 Mbps, no B frames, MP4 headers at 5760x3840. Cannot be mixed with open_gate_apply; 5.76K clips are not set up to play in the camera."
+   "text": "the 5.76K state (cold boot, Still mode): L13, L5, K16, K19, S16. 5760x3840 files at 24p (25p on PAL), 300 Mbps, no B frames, MP4 headers at 5760x3840. Cannot be mixed with open_gate_apply; 5.76K clips are not set up to play in the camera. New form of the output step since kit 0.4 (it no longer sets a byte that the camera saves): emulated, not yet run on a camera."
   },
   {
    "name": "Open gate 57k apply no meta",
@@ -136,7 +136,7 @@
     "apply57",
     "--no-meta"
    ],
-   "text": "the 5.76K state with the MP4 headers left at 3840x2160 (J19 for K19)."
+   "text": "the 5.76K state with the MP4 headers left at 3840x2160 (J19 for K19). New form of the output step since kit 0.4 (it no longer sets a byte that the camera saves): emulated, not yet run on a camera."
   },
   {
    "name": "Open gate 57k apply dsq menu",
@@ -144,7 +144,7 @@
     "apply57",
     "--dsq-menu"
    ],
-   "text": "the 5.76K state with the De-Squeeze Display menu (U37 after S16)."
+   "text": "the 5.76K state with the De-Squeeze Display menu (U37 after S16). New form of the output step since kit 0.4 (it no longer sets a byte that the camera saves): emulated, not yet run on a camera."
   },
   {
    "name": "Open gate 57k putback dsq menu",
@@ -160,6 +160,13 @@
     "putback57"
    ],
    "text": "put the 5.76K state back to stock: S17, K20, K17, L6, L14."
+  },
+  {
+   "name": "Clear the saved 5.7K setting",
+   "args": [
+    "clear-57k-setting"
+   ],
+   "text": "For a camera that ever had the 5.76K state from a kit before 0.4: that state set one byte that the camera SAVES, so taking the battery out does not clear it, and with it S&Q in HD at 240 fps restarted a tester's FX30. This runs the read-only check, then writes 0 only if the byte reads 3. Afterwards switch the camera off with the power switch and wait 10 seconds. Emulated; not yet run on a camera."
   },
   {
    "name": "Screen apply",

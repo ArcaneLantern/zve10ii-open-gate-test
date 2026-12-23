@@ -1,3 +1,5 @@
+# The saved 5.7K setting (kit 0.4): its cause was found by jeromykovatana (https://github.com/jeromykovatana; fx30-open-gate-test issue 31).
+# Their zve10ii-open-gate-test pull request 15 has the same one-instruction form, for that camera.
 """Run the built ZV-E10 II read-only helper in Unicorn against a model camera. Offline; no camera. (ZV-E10 II port, 2026-11-30)
 
   C:/Python313/python.exe -B emu_zve10m2.py [--show]
@@ -102,21 +104,22 @@ class Run(E.Run):
         return self
 
 
-def model(build=BUILD, steps=(), reserve=True, exists=False, system="ntsc", flip=None, panel=(3, None)):
+def model(build=BUILD, steps=(), reserve=True, exists=False, system="ntsc", flip=None, panel=(3, None), left=False):
     """A model camera. steps: the write steps whose target bytes it holds (e.g. ("L13", "L5", "L16", "L19", "S16")).
-    panel: the rear and second-output type bytes (None: as the image holds them, zero above its end)."""
+    panel: the rear and second-output type bytes (None: as the image holds them, zero above its end).
+    left: the saved unit-count setting as the 5.76K step of a kit before 0.4 left it (3)."""
     cp = bytearray(ex(build, "nflasha8/cpapp-b.bin"))
     av = bytearray(ex(build, "nflasha3/av-cam.bin"))
     libs = {n: ex(build, "nflasha15/lib" + n) for n in ("/libmpr.so", "/libsencore.so", "/libJiritsu.so")}
     lm = bytearray(libs["/libmpr.so"])
     og, oga, dm, oz, k16, sc = (design(n) for n in ("ogsq_zve10m2_v1", "ogsqa_zve10m2_v1", "dmmwb_zve10m2_v1", "outsz2560_zve10m2_v1",
-                                                    "og57cp_zve10m2_v1", "lcdfill_zve10m2_v1"))
+                                                    "og57cp_zve10m2_v2", "lcdfill_zve10m2_v1"))
     ram = {}
     if build == BUILD:                            # the ZV-E10 II's RAM tables; a foreign body keeps its own image and zeros
         for m, sr in og["stored_records"].items():
             src = oga if "W5" in steps else og
             ram[RECS + sr["index"] * REC] = bytes.fromhex(src["stored_records"][m][system]["design" if ("L5" in steps or "W5" in steps) else "stock"])
-        for d in (oz, k16):                        # the size table, the unit-count setting and the memory manager's id rows, as the set-ups leave them
+        for d in (oz, k16):                        # the size table, the split rule's instruction and the memory manager's id rows, as the set-ups leave them
             for g in d["guards"]:
                 ram[int(g["ram_address"], 16)] = bytes.fromhex(g["bytes"])
             for s in d["sites"]:
@@ -129,6 +132,7 @@ def model(build=BUILD, steps=(), reserve=True, exists=False, system="ntsc", flip
                 ram[int(s["ram_address"], 16)] = bytes.fromhex(s["new"])
         for s in dm["sites"]:
             ram[int(s["ram_address"], 16)] = bytes.fromhex(s["new" if "L13" in steps else "old"])
+        ram[0x15FF090] = b"\3" if left else b"\0"
         for a, v in zip((PANEL_REAR, PANEL_SECOND), panel):
             if v is not None:
                 ram[a] = bytes([v])
@@ -215,7 +219,7 @@ def main():
              ("no-meta", {"steps": ("L13", "L5", "L16", "N19", "S16")}), ("alt", {"steps": ("L13", "W5", "L16", "L19", "S16")}),
              ("alt-pal", {"steps": ("L13", "W5", "L16", "L19", "S16"), "system": "pal"}), ("5.76K", {"steps": K57}),
              ("5.76K-no-meta", {"steps": ("L13", "L5", "K16", "J19", "S16")}), ("5.76K-alt", {"steps": ("L13", "W5", "K16", "K19", "S16")}),
-             ("panel-odd", {"panel": (2, 7)}), ("broken", {"flip": flip_at})) + \
+             ("left-over", {"left": True}), ("panel-odd", {"panel": (2, 7)}), ("broken", {"flip": flip_at})) + \
         tuple((n, {"build": b}) for n, b in FOREIGN_BUILDS) + (("no-reserve", {"reserve": False}), ("exists", {"exists": True}))
     foreign = [n for n, _ in FOREIGN_BUILDS]
     n_cases = 0

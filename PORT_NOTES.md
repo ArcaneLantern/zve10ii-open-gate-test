@@ -27,7 +27,8 @@ Build `zve10m2_102`: ZV-E10M2 firmware 1.02 (`BODYDATA.DAT`, SHA-256 32002491f87
 | L16 / L17 | 16 / 17 | `outsz2560_zve10m2_v1` | size word 0x15feea4: 3840 x 2560 |
 | S16 / S17 | 16 / 17 | `lcdfill_zve10m2_v1` | fit word 0x1e0450 3 -> 0 and four frame-table words (5 words, 13 guards) |
 | L19 / L20, N19 | 19 / 20 | `ogfile2560_hs_s_zve10m2_v2` / `_v1` | 101 av-cam.bin sites + 6 / 4 libmpr.so sites (v2: MP4 headers 3840 x 2560); the ZV-E1 kit's bytes |
-| K16 / K17 | 16 / 17 | `og57cp_zve10m2_v1` | 5.76K: unit count, id row, size word (5 words, 6 guards) |
+| K16 / K17 | 16 / 17 | `og57cp_zve10m2_v2` | 5.76K: one instruction of the scaler-unit rule (`0x48399c` `0221002c` -> `0421002c`), id row, size word (5 words, 7 guards). Until kit 0.4 (`og57cp_zve10m2_v1`) the unit-count setting `0x15ff090` was set to 3 instead; the camera saves that byte (item 0x30072), so it outlived a battery pull. The cause (fx30-open-gate-test issue 31) and this one-instruction form (pull request 15) are jeromykovatana's |
+| UC16 | 16 | `units0_zve10m2_v1` | the unit-count setting `0x15ff090` back to 0, only if it reads 3 (1 word, 5 guards): the last step of `putback57`, and `clear_5.7k_setting` alone. No UC17 |
 | K19 / K20, J19 | 19 / 20 | `ogfile57r300m1_zve10m2_v4` / `_v3` | 5760 x 3840, 300 Mbps, Level 6.1, no B frames: 296 av-cam.bin + 14 / 5 libmpr.so sites |
 | R16 / R17 | 16 / 17 | `keeprec_zve10m2_v1` | `--keep-records`: drvparam vtable slot `+0x10` (`0x00d5ce68`) `0x009226f1` -> stock `movs r0, #0; bx lr` (`0x00136295` at `0x00136294`) so mode switches keep L5 / W5 stored records (data-only write, I-cache safe) |
 | P16 / P17 | 16 / 17 | `novdpanic_zve10m2_v1` | `--no-vdseq-panic` (diagnostic-only): sets bit 6 (`0x40`) of `.bss` debug flag `0x015ff16e` (`0x015ff16c` `00000000` -> `00004000`) to skip `CAM_VD_SEQUENCE` intentional fault at `0x00481c16` |
@@ -53,5 +54,5 @@ from the public `helper/readcheck.c` in this repository (d1d58b76, the A7C II / 
 ## Unknown
 
 The menu column of this body (3, inferred from the feature tables: product model NE); the sensor's acceptance of a first-row register of 175 on this body; which menu setting selects which 4K mode; the rear panel type byte
-on a real camera; whether the power switch clears the patch; that the unit-count setting is zero on the camera (assumed, guarded); 5.7K
+on a real camera; whether the power switch clears the patch; that the unit-count setting is zero on a stock camera (assumed; UC16 writes only over 3); 5.7K
 on this body; in-camera playback (not set up).
