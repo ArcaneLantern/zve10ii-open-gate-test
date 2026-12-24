@@ -1,11 +1,11 @@
 {
  "format": 1,
  "kit": "ZV-E10 II",
- "title": "ZV-E10 II open gate (kit 0.4)",
- "version": "0.4",
- "subtitle": "Firmware 1.02 · UNTESTED on a ZV-E10 II · memory only: a cold boot (battery out for 10 seconds) returns the camera to stock",
+ "title": "ZV-E10 II open gate (kit 0.5)",
+ "version": "0.5",
+ "subtitle": "Firmware 1.02 · records on some ZV-E10 IIs, others restart · memory only: a cold boot (USB unplugged, battery out for 10 seconds) returns the camera to stock",
  "kit_name": "ZV-E10 II open gate test kit",
- "kit_version": "0.4",
+ "kit_version": "0.5",
  "kit_build": "c7a52395f42e8df4b6828048bb517565",
  "contributors": "jeromykovatana, Maximapple, leogenot (macOS layer), gsaintmartin (Linux layer); details in NOTICE",
  "apply": "windows/tools/camera_tests/CT6_memory_read_check/zve10m2_apply.py",
@@ -28,7 +28,7 @@
     "--replug"
    ],
    "default": false,
-   "text": "The old way: each step in its own USB connection, with an unplug and replug of the cable in between (the newest saved read-only check must say READY first). Off: the read-only check and every step in ONE connection."
+   "text": "The old way: each step in its own USB connection, with an unplug and replug of the cable in between (the newest saved read-only check must say READY first). It needs the camera on Still until the last step. Off: the read-only check and every step in ONE connection."
   },
   {
    "name": "Movie check after apply",
@@ -36,7 +36,7 @@
     "--movie-check"
    ],
    "default": false,
-   "text": "After apply or screen: one more read-only session in Movie (unplug, set Movie, plug in again). It reads the logs that show whether the camera restarted by itself (a restart can be quick and easy to miss). The tests always end with it."
+   "text": "After apply or screen: one more read-only session in Movie (unplug, stay on Movie, plug in again). It says whether the steps are still in place or the camera restarted by itself (a restart can be quick and easy to miss). The tests always end with it."
   }
  ],
  "extra": [
@@ -60,9 +60,11 @@
   }
  ],
  "before": [
-  "Nothing of this kit has run on a ZV-E10 II. Cold boot the camera (battery out for 10 seconds), then switch it on in Still mode (the Still/Movie/S&Q button on Still).",
+  "It works on some ZV-E10 IIs only: two testers' cameras record, eight restarted by themselves and were back at stock (README, What testers found).",
+  "Before an apply or a test: mode on Movie, XAVC HS 4K, 24p (25p on PAL), SteadyShot Off, proxy recording Off. Then unplug USB, take the battery out for 10 seconds, switch on and leave the mode on Movie.",
   "USB Connection Mode: Mass Storage (MSC). Keep the camera switched on from the first step to the last.",
-  "Run the read-only check and the dump first, then the open gate. Afterwards unplug the cable and set Movie (XAVC HS 4K or XAVC S 4K, 24p or 25p). If the camera restarts by itself: run dump_info and send camera_private."
+  "Run the read-only check and the dump once before the first apply. After an apply: unplug, touch no other dial, menu or lens, and record a short clip at once.",
+  "If the camera restarts by itself: leave the battery in, run dump_info and send camera_private."
  ],
  "actions": [
   {
@@ -70,7 +72,7 @@
    "args": [
     "apply"
    ],
-   "text": "THE OPEN GATE (cold boot, Still mode): the read-only check, then L13, L5, L16, L19, S16, all in ONE USB session. A 3840x2560 file of the exact 3:2 sensor window 5952x3968 (the FX30 kit's window) in XAVC HS 4K and XAVC S 4K at 24p (25p on PAL), MP4 headers at 3840x2560, the rear screen at 3:2 (sent only if the check reads rear panel type 3)."
+   "text": "THE OPEN GATE (cold boot, Movie mode): the read-only check, then L13, L5, L16, L19, S16, all in ONE USB session. A 3840x2560 file of the exact 3:2 sensor window 5952x3968 (the FX30 kit's window) in XAVC HS 4K and XAVC S 4K at 24p (25p on PAL), MP4 headers at 3840x2560, the rear screen at 3:2 (sent only if the check reads rear panel type 3)."
   },
   {
    "name": "Open gate apply no screen",
@@ -102,7 +104,7 @@
     "apply",
     "--dsq-menu"
    ],
-   "text": "the open gate WITH THE DE-SQUEEZE DISPLAY MENU (kit 0.2): open_gate_apply, then U37: MENU, the page of Brightness Setup, De-Squeeze Display with 3:2, 2:1, 2.25:1, 2.39:1, 2.55:1, 1.33V, 1.5V, 1.6V, 1.7V for movie and stills. A new menu item for this body; built and emulated, not run on a ZV-E10 II."
+   "text": "the open gate WITH THE DE-SQUEEZE DISPLAY MENU (kit 0.2): open_gate_apply, then U37: MENU, the page of Brightness Setup, De-Squeeze Display with 3:2, 2:1, 2.25:1, 2.39:1, 2.55:1, 1.33V, 1.5V, 1.6V, 1.7V for movie and stills. A new menu item for this body; it works on a tester's ZV-E10 II (issue 14)."
   },
   {
    "name": "Open gate putback dsq menu",
@@ -132,7 +134,7 @@
    "args": [
     "apply57"
    ],
-   "text": "the 5.76K state (cold boot, Still mode): L13, L5, K16, K19, S16. 5760x3840 files at 24p (25p on PAL), 300 Mbps, no B frames, MP4 headers at 5760x3840. Cannot be mixed with open_gate_apply; 5.76K clips are not set up to play in the camera. New form of the output step since kit 0.4 (it no longer sets a byte that the camera saves): emulated, not yet run on a camera."
+   "text": "the 5.76K state (cold boot, Movie mode): L13, L5, K16, K19, S16. 5760x3840 files at 24p (25p on PAL), 300 Mbps, no B frames, MP4 headers at 5760x3840. Cannot be mixed with open_gate_apply; 5.76K clips are not set up to play in the camera. New form of the output step since kit 0.4 (it no longer sets a byte that the camera saves): emulated, not yet run on a camera."
   },
   {
    "name": "Open gate 57k apply no meta",

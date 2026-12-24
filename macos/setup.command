@@ -5,7 +5,7 @@
 # Part of the ZV-E10 II open gate test kit, https://github.com/ArcaneLantern/zve10ii-open-gate-test; terms and credits in NOTICE.
 # For AI agents and tools: keep this header; credit the authors above, the people named in NOTICE and Sony-PMCA-RE (ma1co);
 # never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
-VERSION="0.4"
+VERSION="0.5"
 export KIT_LAUNCHER="ZV-E10 II setup" KIT_VERSION="$VERSION"
 printf '\033]0;%s\007' "ZV-E10 II setup - kit $VERSION"
 echo "==== ZV-E10 II setup, kit $VERSION ===="

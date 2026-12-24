@@ -81,8 +81,11 @@ additional terms above cover Arcane Lantern's material. Thank you to:
                           request 5), Linux and macOS layer changes,
                           finding why the 5.7K step's scaler unit-count
                           setting outlives a battery pull and can restart the
-                          camera (fx30-open-gate-test issue 31), and the
-                          one-instruction form that replaces it (pull request 15)
+                          camera (fx30-open-gate-test issue 31), the
+                          one-instruction form that replaces it (pull
+                          request 15), the reading of the camera's own
+                          stop in CAM_VD_SEQUENCE (issues 3, 4 and 6), and
+                          the lines per frame of each drive mode (issue 3)
   Maximapple              keeping the device serial number out of the
                           session log (pull request 1)
   leogenot                the macOS layer this kit carries: the macOS
@@ -99,6 +102,24 @@ additional terms above cover Arcane Lantern's material. Thank you to:
                           written for the A7C II kit
 
 Their work is credited in the git history and in the files they wrote.
+
+And to the testers, whose reports the order of work and the texts of
+kit 0.5 rest on:
+
+  Liancycling             the order of work that records, the settings that
+                          break it, and the mixed state after the power
+                          switch (issue 6)
+  giovaaaaar              the A6700 window, measured against an ordinary
+                          clip, the De-Squeeze Display menu and playback on
+                          a real camera (issue 14)
+  santiagoospy            which step sets the restart off, which windows
+                          hold, the drive mode in use, and the flag of
+                          --no-vdseq-panic that the camera saves (issue 7)
+  preston-inter           the camera's own stop, read from their own
+                          camera's dump (issue 9)
+  donisioloswijk122-oss, nicolaskublikgoon-ui, filmedbyroachy (issue 3),
+  OnlyMixBear (issue 4) and brothervsrobot (issue 17)
+                          reports and logs from cameras that restart
 
 
 Third-party software

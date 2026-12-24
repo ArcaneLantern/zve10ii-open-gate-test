@@ -8,18 +8,27 @@
 # never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 """ZV-E10 II (ZV-E10M2) firmware 1.02: apply, or put back, the open-gate state in the camera's MEMORY.
 
-  python zve10m2_apply.py apply      [--no-screen] [--no-meta] [--a6700-window] [--dsq-menu] [--keep-records] [--no-vdseq-panic] [--dry-run]
+  python zve10m2_apply.py apply      [--no-screen] [--no-meta] [--a6700-window] [--dsq-menu] [--keep-records] [--dry-run]
   python zve10m2_apply.py putback    [--no-screen] [--a6700-window] [--dsq-menu] [--keep-records] [--no-vdseq-panic] [--dry-run]
-  python zve10m2_apply.py apply57    [--no-screen] [--no-meta] [--a6700-window] [--dsq-menu] [--keep-records] [--no-vdseq-panic] [--dry-run]      (5760x3840 files)
+  python zve10m2_apply.py apply57    [--no-screen] [--no-meta] [--a6700-window] [--dsq-menu] [--keep-records] [--dry-run]      (5760x3840 files)
   python zve10m2_apply.py putback57  [--no-screen] [--a6700-window] [--dsq-menu] [--keep-records] [--no-vdseq-panic] [--dry-run]
   python zve10m2_apply.py screen | screen-putback  [--dsq-menu] [--dry-run]
-  python zve10m2_apply.py test1 | test2  [--a6700-window] [--keep-records] [--no-vdseq-panic] [--dry-run]       (DIAGNOSTICS, not usable states: see below)
+  python zve10m2_apply.py test1 | test2  [--a6700-window] [--keep-records] [--dry-run]       (DIAGNOSTICS, not usable states: see below)
   python zve10m2_apply.py clear-57k-setting  [--dry-run]     (2026-12-23) clear the scaler unit-count setting that the 5.76K step of kits before 0.4 left
                  behind: the read-only check, then UC16, which writes 0 only if the byte reads 3. The camera SAVES that setting (a battery pull does
                  not clear it): switch off with the power switch afterwards. putback57 ends with the same step
   every one also takes --selftest (each step's self-test, nothing sent), --replug and --movie-check (below)
 
-NOTHING OF THIS KIT HAS RUN ON A ZV-E10 II. Every step was built from the 1.02 firmware files and checked in emulation only.
+WHAT RAN ON REAL CAMERAS (testers' reports up to 24 December 2026; README, What testers found). The steps went in (DONE) in every report. Two
+cameras then record 3840x2560 and 5760x3840 at 24p with this kit (issues 6 and 14; only issue 14 measured that the picture is taller, and only with
+--a6700-window: README, Is it really open gate). On eight others the camera restarted by itself, on entering
+Movie, on REC or at the end of the USB session, and was stock again (issues 2, 3, 4, 7, 9 and 17). Why it holds on some cameras only is not known.
+The changed 5.76K step of kit 0.4 (K16) and the clearing step (UC16) are emulated only.
+
+KIT 0.5 (issue 17) changes the order of work and the texts, and withdraws one option (--no-vdseq-panic, below); no other step changes: the camera is on MOVIE BEFORE THE COLD BOOT and stays there. That is
+Liancycling's method (issue 6); giovaaaaar's camera records as long as the steps go in on Movie and the mode stays there (issue 14). It is no cure:
+two cameras of issue 3 restarted although the steps went in on Movie, one of them on Movie from before the cold boot. And the kit says what DONE is worth: it was read back from the camera, and it holds until the
+camera restarts.
 
 ONE USB SESSION: every step of a run goes to the camera in ONE service session (one_session.py): one wait for the camera as a USB drive,
 no unplugging between steps. A run that writes (the applies, screen, the tests) starts that session with the kit's READ-ONLY check
@@ -44,13 +53,16 @@ A6700's (with three pairs of drive-mode names swapped), its encoder and MP4 writ
             A step that finds its bytes already applied says NOTHING TO DO and counts as passed.
   --a6700-window   with apply, apply57, their putbacks and the tests: W5 / W6 (ogsqa_zve10m2_v1) in the place of L5 / L6: the window
             the A6700 contributor chose (5952x3876 from row 214, the stock first-row register range), whose 3840x2560 picture is 2.37 %
-            too tall. For a camera on which the default window does not work. The two refuse each other.
+            too tall. For a camera on which the default window does not work (giovaaaaar's records with this one only, issue 14; on
+            others neither holds). The two refuse each other.
   --keep-records   with apply, apply57, their putbacks and the tests: R16 (keeprec_zve10m2_v1) right after L5 / W5 (R17 right before L6 / W6
             in putback forms). Overwrites drvparam vtable slot +0x10 (0x00d5ce68) with stock movs r0, #0; bx lr (0x00136295) so drive-mode
-            switches keep L5 / W5 stored_records intact (data-only write, L1 I-cache safe over PCIe DMA).
-  --no-vdseq-panic   DIAGNOSTIC ONLY, with apply, apply57, their putbacks and the tests: P16 (novdpanic_zve10m2_v1) appended on apply / test
-            forms (P17 prepended on putback forms). Sets bit 6 (0x40) of coprocessor .bss debug flag 0x015ff16e to skip the intentional fault
-            at 0x00481c16 in CAM_VD_SEQUENCE.
+            switches keep L5 / W5 stored_records intact (data-only write, L1 I-cache safe over PCIe DMA). Testers saw no effect on the
+            restarts (issues 3, 7 and 14).
+  --no-vdseq-panic   ONLY WITH A PUT BACK since kit 0.5: P17 goes first and clears the flag (bit 6 of 0x015ff16e) that this option of kits 0.2
+            to 0.4 set. The option itself, step P16, is WITHDRAWN: it skipped the camera's own stop at 0x00481c16 in CAM_VD_SEQUENCE, testers'
+            cameras then froze instead of restarting (issues 3 and 14), and the flag lies in a block the camera SAVES at a switch-off: on
+            santiagoospy's camera it survived a battery pull (issue 7; README, The withdrawn freeze option).
   --dsq-menu (kit 0.2): THE DE-SQUEEZE DISPLAY MENU, a new menu item for this body (dsqmenu_zve10m2_v1; the A7 IV kit's dsqmenu_v7
             rebuilt for this body's menu software, which has no De-Squeeze item of Sony's): one more step at the end (U37, after S16). The
             hidden Viewfinder Magnifi. item (this body has no viewfinder) is shown as De-Squeeze Display in the menu page of Brightness
@@ -73,9 +85,9 @@ A6700's (with three pairs of drive-mode names swapped), its encoder and MP4 writ
             picture, and a recording that STOPS BY ITSELF AFTER ABOUT A SECOND, because the encoder is still set for 2,160 rows. That
             stop shows the output-size step took effect; it is not a fault. Then the dump. (An A6700 tester got exactly these two results.)
 
-The closing session (apply, apply57, screen, tests; only with --movie-check): one read-only dump taken on MOVIE, so that the first
-ZV-E10 II results show the window the sensor was programmed with and the rear panel's type. Nothing is written in that session.
-Without it the script says to run dump_info on MOVIE.
+The closing session (apply, apply57, screen, tests; only with --movie-check): one read-only dump taken on MOVIE. It says whether the steps are
+still in place, and shows the window the sensor was programmed with, the rear panel's type and, if the camera restarted by itself, its crash
+record. Nothing is written in that session. Without it the script says to run dump_info on MOVIE.
 
 Rules it keeps:
 - It writes only after the read-only check of this kit says VERDICT READY: in the same session (the default), or, with --replug, the
@@ -83,9 +95,10 @@ Rules it keeps:
 - It stops at the first step that does not end in DONE or NOTHING TO DO, and says what state that leaves.
 - Each step is one pinned library; the runner (zve10m2_run.py) refuses any other bytes (in one session: each write must be that step's
   pinned library, in the planned order).
-Nothing is written to a firmware file or to the camera's settings. What is written lives in the running camera's memory. A cold
-boot (battery out for 10 seconds) removes it. Whether the power switch alone does is not known on the ZV-E10 II (on the A7 IV it does
-not, on the A7S III it does), so keep the camera switched on from the first step to the last.
+Nothing is written to a firmware file. Only two steps touch a value that the camera saves, and both put it back to the camera's own: UC16
+(clear-57k-setting, putback57) and P17 (a put back with --no-vdseq-panic). Everything else lives in the running camera's memory: a cold boot (USB
+unplugged, battery out for 10 seconds) removes it. The power switch alone can leave a mixed state, the camera core at stock and the encoder side
+not (issue 6), so keep the camera switched on from the first step to the last.
 """
 import argparse
 import json
@@ -107,7 +120,7 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14", "UC16")}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
-KIT_VERSION = "0.4"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
+KIT_VERSION = "0.5"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
 TESTS = ("test1", "test2")
 EXPECT = {"test1": "the taller sensor window (5952x3968, or 5952x3876 with --a6700-window) with the stock output size. Expected: a steady picture on MOVIE and 3840x2160 clips that hold the 3:2 window squeezed.",
           "test2": "diagnostic 1 plus the output size 3840x2560, WITHOUT the encoder step. Expected, and the correct result: a steady picture, and a recording that "
@@ -135,10 +148,30 @@ CLEAR57_SAVE_STEPS = ["To make it stick (the camera writes this setting to its o
                       "  2. Switch the camera off with the POWER SWITCH. Do not take the battery out to switch it off: the old value would stay saved.",
                       "  3. Wait 10 seconds with the switch at OFF.",
                       "  4. To check: take the battery out for 10 seconds, put it back, switch on, and run this once more. It must say 'nothing to do'."]
+FLAG_SAVE_STEPS = ("To make it stick (the camera saves this flag when it is switched off, and loads it at every start), the way santiagoospy did it (issue 7):",
+                   "  1. Unplug the USB cable and leave the camera switched on, on Movie, for about 10 seconds.",
+                   "  2. Switch it off with the POWER SWITCH and wait 30 seconds.",
+                   "  3. Take the battery out for 10 seconds, put it back, switch on, and run dump_info: it must not mention the flag any more.")
 RUNNER = HERE / "zve10m2_run.py"
 LISTER = HERE.parent / "CT1_usb_first_contact" / "ct1_stage2_service.py"
 STILL = "STILL (the camera's Still/Movie/S&Q mode on Still)"
 MOVIE = "MOVIE (the Still/Movie/S&Q mode on Movie; File Format XAVC HS 4K or XAVC S 4K; 24p, or 25p on PAL)"
+# Where the Still/Movie/S&Q mode has to be (kit 0.5). On the two ZV-E10 IIs that record with this kit the steps went in on Movie and the mode stayed there
+# (Liancycling, issue 6: on Movie from before the cold boot; giovaaaaar, issue 14); a change of mode with the steps in place restarts the camera or breaks the
+# picture, on theirs as well. Until kit 0.4 this script asked for Still and then the switch to Movie. L13's own check (is the movie memory in use?) passes on
+# Movie too, and writes nothing if it does not.
+BEFORE_APPLY = ("Before you go on (this is how the ZV-E10 II of issue 6 records; the one of issue 14 applies on Movie and stays there too):",
+                "  1. Set the camera up first: the Still/Movie/S&Q mode on Movie, File Format XAVC HS 4K, 24p (25p on PAL), SteadyShot Off, proxy recording",
+                "     Off, your exposure set, the lens on, a charged battery and a card in.",
+                "  2. Unplug USB, take the battery out for 10 seconds, put it back and switch on. The camera starts in Movie: leave it there.",
+                "  3. Connect USB (USB Connection Mode: Mass Storage), then go on here.",
+                "  (If step L13 stops because the movie memory is in use, it has written nothing: do the same with the mode on Still, and set Movie after the steps.)",
+                "  (If the open-gate state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine.)")
+BEFORE_REPLUG = ("Before you go on: with --replug the picture comes back between the steps, so this way needs the camera in %s:" % STILL,
+                 "  a cold boot (USB unplugged, battery out for 10 seconds) with the mode on Still, a charged battery, and no Movie or S&Q before the last step.",
+                 "  Then set Movie. On several ZV-E10 IIs that switch restarts the camera: without --replug the mode can stay on Movie all the time.")
+LEAVE_MODE = "Leave the Still/Movie/S&Q mode where it is: with the open gate in place a change of mode can restart the camera."
+CONNECT = "connect USB (USB Connection Mode: Mass Storage)."
 
 
 def say(text=""):
@@ -189,13 +222,22 @@ def usb_state():
     return "drive" if int(m.group(1)) == 1 and int(m.group(2)) == 0 else "service" if int(m.group(2)) else "other"
 
 
-def wait_for_drive(first, timeout=600):
+def how_to_connect(what, replug=False):
+    """The camera's state for this run, said when it is not on USB yet."""
+    if what == CLEAR57_FORM or (replug and what in APPLY_SETS + TESTS):
+        return "Turn it on in %s, then %s" % (STILL, CONNECT)
+    if what in APPLY_SETS + TESTS:
+        return "Turn it on with the mode on Movie (the order above), then %s" % CONNECT
+    return "Leave it switched on, in the mode it is in, and %s" % CONNECT
+
+
+def wait_for_drive(first, how=CONNECT, timeout=600):
     asked, end = False, time.time() + timeout
     while usb_state() != "drive":
         if not asked:
             say()
             if first:
-                say("The camera is not showing as a USB drive. Turn it on in %s, connect USB (USB Connection Mode: Mass Storage)." % STILL)
+                say("The camera is not showing as a USB drive. %s" % (how[0].upper() + how[1:]))
             else:
                 say(">>> Unplug the USB cable from the camera and plug it in again.")
                 say(">>> Do NOT power the camera off or pull the battery: that would leave the steps half done.")
@@ -208,7 +250,8 @@ def wait_for_drive(first, timeout=600):
 
 
 def wait_for_replug(timeout=900):
-    """Wait until the camera has been unplugged and shows up as a USB drive again. False on timeout."""
+    """Wait until the camera has been unplugged and shows up as a USB drive again. False on timeout. A camera that restarts by itself looks the same
+    from here: it leaves USB and comes back (issue 17: the closing dump of test1 ran before the cable was touched). The dump tells the two apart."""
     end = time.time() + timeout
     while usb_state() != "other":                    # still plugged in, as a drive or in service mode
         if time.time() > end:
@@ -222,14 +265,15 @@ def wait_for_replug(timeout=900):
 
 
 def movie_session(test=None):
-    """The closing read-only session, taken in movie mode: it shows the window the sensor is programmed with and the panel type."""
+    """The closing read-only session, taken in movie mode: whether the steps are still in place, the window the sensor is programmed with, the panel
+    type, and the crash record of a camera that restarted by itself. True / False: still in place or not; None: not known."""
     say()
     say("=" * 78)
-    say("One more session, and it only READS: it records the sensor's state in Movie, the memory manager's state and the rear panel's type.")
+    say("One more session, and it only READS: whether the steps are still in place, the sensor's state in Movie and the rear panel's type.")
     say(">>> 1. Unplug the USB cable.")
-    say(">>> 2. Set %s." % MOVIE)
+    say(">>> 2. Leave the camera on Movie and change nothing else. (If you applied with the mode on Still: set it to Movie now.)")
     if test:
-        say("       Watch the rear screen for ten seconds. Write down: a picture? flashing? does the camera switch itself off and on?")
+        say("       Watch the rear screen for ten seconds. Write down: a picture? flashing? red or purple? does the camera switch itself off and on?")
         say("       If there is a steady picture: press REC, record about five seconds, press REC again.")
         if test == "test2":
             say("       In this diagnostic the recording is EXPECTED to stop by itself after about a second (there is no encoder step). That is the correct result.")
@@ -238,10 +282,11 @@ def movie_session(test=None):
         say("       Look at the rear screen for five seconds and remember what it shows (the whole 3:2 picture? anything wrong?).")
     say(">>> 3. Plug the USB cable in again, still on Movie (after a restart too; choose Mass Storage if the camera asks).")
     say(">>> Do NOT switch the camera off: that may remove the patch.")
-    say("Waiting for the unplug and the replug (Ctrl+C to stop; the patch stays applied either way) ...")
+    say("(A camera that restarts by itself leaves USB and comes back too: this then goes on before you have unplugged anything, and the dump says so.)")
+    say("Waiting for the unplug and the replug (Ctrl+C to stop; that changes nothing on the camera) ...")
     if not wait_for_replug():
-        say("The camera did not come back as a USB drive. The steps are applied all the same.")
-        return
+        say("The camera did not come back as a USB drive, so it is not known whether the steps are still in place. Run dump_info to see.")
+        return None
     cmd = [sys.executable, "-I", "-B", str(RUNNER), "dump", "--go", "--firmware-shown", FIRMWARE]
     clear = last_result_sha()
     if clear:
@@ -250,12 +295,16 @@ def movie_session(test=None):
     which, f = step_outcome()
     say()
     if rc or which != "dump" or not f:
-        say("The read-only session did not finish. The steps are applied all the same.")
-        return
+        say("The read-only session did not finish, so it is not known whether the steps are still in place. Run dump_info to see.")
+        return None
     decoded = f.get("decoded") or {}
     for line in zve10m2_run.movie_notes(decoded):
         say(line)
+    gone = zve10m2_run.all_stock(f)
+    if gone:
+        say("THE STEPS ARE NOT IN PLACE ANY MORE: the camera has started again since (WHAT THIS SAYS, above). A clip you record now is an ordinary one.")
     say(">>> Unplug USB now.")
+    return not gone
 
 
 def step_outcome():
@@ -269,7 +318,8 @@ def stop_hints(k, f):
     """What a step's refusal means, from its result's lines (the same lines in both ways of running)."""
     text = " ".join((f or {}).get("problem_lines", []) + [str((f or {}).get("outcome_line"))])
     if k == "L13" and "nothing is written" in text:
-        say("L13 refuses while the movie memory is laid out from the present records: cold boot in Still mode, then apply again.")
+        say("L13 refuses while the movie memory is in use with the camera's own sizes: cold boot (USB unplugged, battery out for 10 seconds), then apply again.")
+        say("  If it refuses again with the mode on Movie: cold boot with the mode on Still, apply, and set Movie after the steps.")
     if k in ("L5", "W5") and "nothing is written" in text:
         say("L5 (the exact 3:2 window) and W5 (--a6700-window) change the same places: put the other one back first, or cold boot.")
     if k in ("K16", "K19", "J19", "L16", "L19", "N19") and "nothing is written" in text:
@@ -278,9 +328,10 @@ def stop_hints(k, f):
         say("If the De-Squeeze menu (--dsq-menu) was applied in this power-on: choose 3:2 in it, then run this put back again with --dsq-menu")
         say("  (the menu's put back U38 goes first). Or cold boot: battery out for 10 seconds.")
     if k in ("R16", "R17") and "nothing is written" in text:
-        say("R16 / R17 expect drvparam vtable slot +0x10 (0x00d5ce68) and its guards to match stock or keeprec_zve10m2_v1: cold boot in Still mode.")
-    if k in ("P16", "P17") and "nothing is written" in text:
-        say("P16 / P17 expect .bss debug flag word 0x015ff16c and CAM_VD_SEQUENCE guards to match stock or novdpanic_zve10m2_v1: cold boot in Still mode.")
+        say("R16 / R17 expect drvparam vtable slot +0x10 (0x00d5ce68) and its guards to match stock or keeprec_zve10m2_v1: cold boot, then apply again.")
+    if k == "P17" and "nothing is written" in text:
+        say("P17 expects the debug flag word 0x015ff16c and the CAM_VD_SEQUENCE guards to match stock or novdpanic_zve10m2_v1: cold boot, then run the put back again.")
+        say("  The camera saves this word, so a battery pull may not clear it: README, The withdrawn freeze option.")
 
     if k == CLEAR57:
         say("If it says 'nothing is written': the saved 5.7K setting holds neither 3 nor the camera's own 0, or its surroundings are not as expected.")
@@ -366,7 +417,7 @@ def one_session_apply(what, plan, shown, applying):
     """Every step in ONE USB session: one wait for the camera, the read-only check first (a run that writes), no replug. Stops at the first
     step that is not done; a step whose undo did not complete always stops."""
     try:
-        ready = wait_for_drive(True)
+        ready = wait_for_drive(True, how_to_connect(what))
     except KeyboardInterrupt:
         ready = False
     if not ready:
@@ -397,7 +448,7 @@ def one_session_apply(what, plan, shown, applying):
     if plan[0] == "check" and not checked:
         say("The read-only check did not say READY (or did not finish), or it read a rear panel the screen step does not fit: NOTHING WAS")
         say("  WRITTEN. Its lines are above. If it says the rear panel is not type 3: run the same launcher's no-screen form (--no-screen), and report the panel line.")
-        say("Start from a cold boot (battery out for 10 seconds) in %s, and run this again." % STILL)
+        say("Start from a cold boot (USB unplugged, battery out for 10 seconds) with the mode on %s, and run this again." % ("Still" if what == CLEAR57_FORM else "Movie"))
         say("(If an open-gate state of this kit is applied in this power-on, the check says NOT READY: put it back, or pull the battery, first.)")
     else:
         if what == CLEAR57_FORM:
@@ -435,8 +486,9 @@ def plan(a):
         raise SystemExit("--a6700-window goes with apply, apply57, their putbacks or a test. Nothing was sent.")
     if getattr(a, "keep_records", False) and a.what not in WINDOW_SETS:
         raise SystemExit("--keep-records goes with apply, apply57, their putbacks or a test. Nothing was sent.")
-    if getattr(a, "no_vdseq_panic", False) and a.what not in WINDOW_SETS:
-        raise SystemExit("--no-vdseq-panic goes with apply, apply57, their putbacks or a test. Nothing was sent.")
+    if getattr(a, "no_vdseq_panic", False) and a.what not in PUTBACK_SETS:
+        raise SystemExit("--no-vdseq-panic was withdrawn in kit 0.5: it turned the camera's restart into a freeze, and the camera saves the flag it set. It only goes "
+                         "with putback or putback57 now, to clear that flag (README, The withdrawn freeze option). Nothing was sent.")
     if a.no_meta:
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.a6700_window:
@@ -462,11 +514,8 @@ def plan(a):
             steps = (DSQ_MENU_PUTBACK,) + steps
         else:
             raise SystemExit("--dsq-menu goes with a form that has the screen step (apply, apply57, screen, or their put backs; not with --no-screen). Nothing was sent.")
-    if getattr(a, "no_vdseq_panic", False):
-        if a.what in PUTBACK_SETS:
-            steps = ("P17",) + steps
-        else:
-            steps = steps + ("P16",)
+    if getattr(a, "no_vdseq_panic", False):           # P16, the step that set the flag, is withdrawn (kit 0.5); its put back stays
+        steps = ("P17",) + steps
     return steps
 
 
@@ -494,8 +543,9 @@ def main():
                                                                 "in the place of the default exact 3:2 window (L5 / L6)")
     ap.add_argument("--keep-records", action="store_true", help="with apply, apply57, their putbacks or a test: R16 right after L5 / W5 (R17 before L6 / W6) "
                                                                 "to keep stored_records intact across drive-mode switches")
-    ap.add_argument("--no-vdseq-panic", action="store_true", help="DIAGNOSTIC ONLY, with apply, apply57, their putbacks or a test: P16 appended (P17 prepended on putback) "
-                                                                  "to set bit 6 of .bss debug flag 0x015ff16e and bypass CAM_VD_SEQUENCE fault 0x00481c16")
+    ap.add_argument("--no-vdseq-panic", action="store_true", help="only with putback or putback57: P17 goes first and clears the flag that this option of kits 0.2 to 0.4 set. The "
+                                                                  "option itself (P16) was withdrawn in kit 0.5: testers' cameras froze instead of restarting, and the camera SAVES the flag, "
+                                                                  "so it can outlast a battery pull")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
@@ -520,7 +570,7 @@ def main():
     for n, k in enumerate(steps, 1):
         say("  %d. %s  %s  (library %s...)" % (n, k, zve10m2_run.WRITE_STEPS[k][2], zve10m2_run.WRITE_STEPS[k][1][:16]))
     if movie:
-        say("  then one read-only session (dump) on MOVIE: the sensor's window and the panel type for the first ZV-E10 II results. Nothing is written in it.")
+        say("  then one read-only session (dump) on MOVIE: whether the steps are still in place, the sensor's window and the panel type. Nothing is written in it.")
     elif a.movie_check:
         say("  (--movie-check goes with an apply, screen or a test: there is no closing session after %s)" % a.what)
     if a.dry_run or a.selftest:
@@ -549,12 +599,13 @@ def main():
             if not pok:
                 raise SystemExit("The newest saved read-only check (%s): %s. Nothing was sent." % (chk[0], ptext))
     say()
-    say("This WRITES into the running camera's memory (not its firmware%s)." % (", not its settings" if CLEAR57 not in steps else ""))
+    say("This WRITES into the running camera's memory (not its firmware%s)." % (", not its settings" if not {CLEAR57, "P17"} & set(steps) else ""))
     if CLEAR57 in steps and a.what != CLEAR57_FORM:
         say("  Its last step (UC16) looks at one setting that the camera saves, which the 5.76K step of kits before 0.4 left at 3, and puts it back to 0.")
-    say("NOT YET RUN ON A ZV-E10 II. Every site was compared with the 1.02 update's files and each step was emulated, but these libraries")
-    say("  have not run on this camera. Its sensor family records open gate on FX30s with the same window. A restart is possible and harmless")
-    say("  (the patch is gone after it). Each step writes nothing unless its bytes are exactly the stock bytes.")
+    if applying:
+        say("WHAT TESTERS FOUND on the ZV-E10 II (README): the steps go in, and two cameras then record open gate with this kit. On eight others the camera")
+        say("  restarted by itself: on entering Movie, on REC, or as soon as the USB session ended. Why is not known. A restart puts everything back to stock,")
+        say("  and no lasting harm is known from it. Each step writes nothing unless its bytes are exactly the stock bytes.")
     if a.what == CLEAR57_FORM:
         for line in CLEAR57_TEXT:
             say(line)
@@ -566,6 +617,9 @@ def main():
         say("  or cold boot. 5.76K clips are not set up to play in the camera: do NOT open playback while it is applied (check them on a computer).")
         for line in UNITS_NOTES:
             say(line)
+    elif "P17" in steps:
+        say("It can follow the matching apply of this kit, or run on a camera where nothing is applied: then only the flag is cleared, and the other steps say")
+        say("  NOTHING TO DO. Do not apply open gate just for this: while the flag is set, the camera freezes if the picture fails.")
     elif not applying:
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:
@@ -573,19 +627,21 @@ def main():
     if a.keep_records:
         say("--keep-records: includes R16 (or R17 on putback) to keep L5 / W5 stored_records intact across drive-mode switches.")
     if a.no_vdseq_panic:
-        say("--no-vdseq-panic (DIAGNOSTIC ONLY): includes P16 (or P17 on putback) to bypass CAM_VD_SEQUENCE fault 0x00481c16.")
+        say("--no-vdseq-panic: the first step, P17, clears the flag that this option of kits 0.2 to 0.4 set. The option itself was withdrawn in kit 0.5 (README,")
+        say("  The withdrawn freeze option). The camera SAVES this flag, so follow the lines at the end: they make it keep the cleared one.")
     if a.what == CLEAR57_FORM:
         say("KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
     else:
-        say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the ZV-E10 II is not known:")
-        say("so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
+        say("A cold boot (USB unplugged, battery out for 10 seconds) returns the camera to stock%s. The power switch alone can leave a"
+            % (", except the flag of --no-vdseq-panic" if "P17" in steps else ""))
+        say("mixed state (issue 6), so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
     if a.what in APPLY_SETS + TESTS:
-        say("Before you go on: the camera in %s, a charged battery," % STILL)
-        say("and a camera that was cold booted and has not been on Movie or S&Q since. (If it starts on Movie: switch it to Still,")
-        say("pull the battery for 10 seconds, put it back and switch on.) Step L13 changes the memory manager and needs that state.")
-        say("(If the open-gate state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine.)")
-    else:
+        for line in (BEFORE_REPLUG if a.replug else BEFORE_APPLY):
+            say(line)
+    elif a.what == CLEAR57_FORM:
         say("Before you go on: a charged battery, and the camera in %s." % STILL)
+    else:
+        say("Before you go on: a charged battery. %s" % LEAVE_MODE)
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
     if input("Type YES to write to the camera's memory: ").strip() != "YES":
@@ -593,7 +649,7 @@ def main():
     if not a.replug:
         one_session_apply(a.what, oplan, FIRMWARE, applying)
     for n, k in enumerate(steps if a.replug else (), 1):
-        if not wait_for_drive(n == 1):
+        if not wait_for_drive(n == 1, how_to_connect(a.what, True)):
             raise SystemExit("The camera did not show up as a USB drive. Stopped before step %d (%s)." % (n, k))
         say()
         say("=" * 78)
@@ -613,6 +669,10 @@ def main():
             raise SystemExit(1)
     say()
     say("All %d steps passed (%s)." % (len(steps), a.what))
+    if applying:
+        say("DONE means that every place was written and read back in this USB session. It holds only until the camera restarts. On several ZV-E10 IIs the")
+        say("  camera restarts by itself: on entering Movie, on REC, or as soon as the USB session ends (often a red, purple or black screen first). Then")
+        say("  everything is back at stock: clips are 3840x2160 again, and dump_info reads stock.")
     if a.what == CLEAR57_FORM:
         say("The setting is at the camera's own value in memory (if UC16 said NOTHING TO DO, it was there already).")
         for line in CLEAR57_SAVE_STEPS:
@@ -627,38 +687,57 @@ def main():
             say("The files' MP4 headers say 3840x2160 (--no-meta): editors may open them squeezed; a remux to 3840x2560 fixes that.")
         else:
             say("The files' MP4 headers (tkhd, stsd, Sony's PROF) now say 3840x2560: editors should open them at 3:2 without a remux.")
-        say("In-camera playback of 3840x2560 clips is not set up by this kit. If a clip says 'Unable to display', do NOT try again")
-        say("  (on an FX3 a retry froze the camera); check the clips on a computer.")
+        say("In-camera playback of 3840x2560 clips is not set up by this kit (on giovaaaaar's ZV-E10 II they play, issue 14). If a clip says 'Unable to")
+        say("  display', do NOT try again (on an FX3 a retry froze the camera); check the clips on a computer.")
     if a.what == "apply57":
-        say("The files are 5760x3840. They are not set up to play in the camera: check them on a computer. Do not open playback while this is applied.")
+        say("The files are 5760x3840. They are not set up to play in the camera (on giovaaaaar's ZV-E10 II playing one froze it, issue 14): check them on a")
+        say("  computer. Do not open playback while this is applied.")
     if "U37" in steps:
         say("The De-Squeeze Display menu (U37): MENU, the page of Brightness Setup, De-Squeeze Display: 3:2, 2:1, 2.25:1, 2.39:1, 2.55:1, 1.33V,")
-        say("  1.5V, 1.6V, 1.7V, for movie and stills (greyed in playback). Built and emulated, NOT YET RUN ON A ZV-E10 II: if the item does not")
-        say("  appear, nothing else changed; please report it. Before a put back without a cold boot: choose 3:2 in it, then put back with --dsq-menu.")
+        say("  1.5V, 1.6V, 1.7V, for movie and stills (greyed in playback). It works on giovaaaaar's ZV-E10 II (issue 14). If the item does not appear on")
+        say("  yours, nothing else changed; please report it. Before a put back without a cold boot: choose 3:2 in it, then put back with --dsq-menu.")
     if "S16" in steps:
         say("The screen step: on Movie the 3:2 rear screen should now be filled with the whole picture at its true shape. A circle should look round.")
         say("  While it is applied every 16:9 picture is shown stretched to 3:2 (other movie formats look wrong on the rear screen).")
         say("  Please report whether the focus and tracking frames sit on the subject, and what an HDMI monitor shows, if you use one.")
     if "R16" in steps:
         say("Keep stored records (R16): drvparam vtable slot +0x10 (0x00d5ce68) points to stock movs r0, #0; bx lr (0x00136295) so mode switches preserve L5 / W5 stored_records.")
-    if "P16" in steps:
-        say("Diagnostic-only (--no-vdseq-panic, P16): .bss debug flag 0x015ff16e bit 6 (0x40) is set to bypass the CAM_VD_SEQUENCE fault at 0x00481c16; use only for diagnostics.")
+        say("  Testers saw no effect on the restarts (issues 3, 7 and 14).")
+    if "P17" in steps:
+        say("The flag of the withdrawn option --no-vdseq-panic is cleared in the camera's memory (if P17 said NOTHING TO DO, it was not set).")
+        for line in FLAG_SAVE_STEPS:
+            say(line)
     if closing:
+        in_place = None
         if not movie:
-            say(">>> Unplug USB, set %s, then run dump_info on Movie (after a restart too)." % MOVIE)
+            if a.replug:
+                say(">>> Unplug USB and set %s." % MOVIE)
+            else:
+                say(">>> Unplug USB and leave the camera on Movie. (If you applied with the mode on Still: set it to Movie now.)")
+            say(">>> Touch no other dial, menu or lens. Look at the rear screen and record a short clip at once.")
+            say(">>> Then plug USB in again, still on Movie, and run dump_info: its last lines say whether the steps are still in place, or whether the camera")
+            say("    restarted by itself.")
         else:
-            movie_session(a.what if a.what in TESTS else None)
+            in_place = movie_session(a.what if a.what in TESTS else None)
         say()
         if a.what in TESTS:
-            for line in AFTER[a.what]:
-                say(line)
-            say("NEXT, for open gate itself: battery out for 10 seconds, switch on in Still mode, and run open_gate_apply.")
+            if in_place is False:
+                say("The camera restarted, so this diagnostic does not hold on it: it does not take the taller window in this setup.")
+            else:
+                for line in AFTER[a.what]:
+                    say(line)
+                say("NEXT, for open gate itself: USB unplugged, battery out for 10 seconds, switch on with the mode on Movie, and run open_gate_apply.")
             say("Please send the newest folders in camera_private, and what the screen did on Movie: a picture (which shape?), flashing,")
-            say("  a restart? If it recorded: the clip's properties (size, frame rate), or the clip. To return to stock: battery out for 10 seconds.")
+            say("  a restart? If it recorded: the clip's properties (size, frame rate), or the clip. To return to stock: USB unplugged, battery out for 10 seconds.")
             return
+        if a.what in APPLY_SETS:
+            say("The size of a file does not prove open gate. Compare it with an ordinary clip from the same spot: open gate shows more at the top and bottom")
+            say("  (README, Is it really open gate).")
         say("Use only XAVC HS 4K or XAVC S 4K at 24p (25p on PAL) while it is applied: other formats and frame rates are not set up and fail.")
-        say("If the camera stops or restarts: do NOT pull the battery yet. Switch to Still, replug USB and run dump_info, then send camera_private.")
-        say("To return to stock: battery out for 10 seconds.")
+        say("Do not switch between Still, Movie and S&Q, change the frame rate or SteadyShot, or swap a lens while it is applied: each of these restarted a tester's camera.")
+        say("If the camera restarts: do NOT take the battery out yet (that clears its log). Leave the mode as it is, plug USB in, run dump_info, then send")
+        say("  camera_private. If it freezes: take the battery out, there is no other way.")
+        say("To return to stock: USB unplugged, battery out for 10 seconds.")
 
 
 if __name__ == "__main__":

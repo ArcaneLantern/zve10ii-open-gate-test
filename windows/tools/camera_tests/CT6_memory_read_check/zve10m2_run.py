@@ -25,7 +25,11 @@ library is written to the camera's service partition, loaded once, and deleted a
 
 The ZV-E10 II counterpart of a6700_run.py (ZV-E10 II port, 2026-11-30; modding/ZVE10M2_PORT*.md): the same sensor family and table
 layout, the A6700's coprocessor tables with three pairs of drive-mode names swapped, the ZV-E1's encoder compile. Nothing here can send a
-memory write unless a write step is named with --writes-memory. NOT RUN ON A ZV-E10 II.
+memory write unless a write step is named with --writes-memory. The read-only libraries and the steps of the 4K state have run on testers'
+ZV-E10 IIs (README, What testers found); the changed 5.76K step of kit 0.4 (K16) and UC16 are emulated only.
+
+Kit 0.5 (2026-12-24, issue 17): check and dump say in plain words whether the open gate is in place, and the dump reads the camera's own crash
+record: a step's DONE holds only until the camera restarts, and on several ZV-E10 IIs it restarts by itself. No library changed.
 """
 import argparse
 import json
@@ -56,7 +60,7 @@ LEVELS = {"check": 101, "dump": 102}              # numbers outside the A7 IV ru
 # They change the running camera's memory until a cold boot. They are run through zve10m2_apply.py, never by a launcher of the read-only kit.
 WRITE_STEPS = {
     # The raw write buffer (levels 13/14): the movie raw write buffer's unit holds the stock 3,356-row stage; the taller stage needs 3,976
-    # rows, the design gives 3,980. Must run first, from a cold boot in Still mode.
+    # rows, the design gives 3,980. Must run first after a cold boot (on testers' cameras it went in on Still and on Movie).
     "L13": ("libJit_zve10m2_L13.so", "fe15ab1ef2aa4951179db80be7788799aa4c53740280b9fc2118f3cdf789fbdb",
            "apply the raw write buffer dmmwb_zve10m2_v1 (four memory-manager words: the movie raw write buffer holds 3,980 rows of 6,016 bytes)"),
     "L14": ("libJit_zve10m2_L14.so", "ddc7e1f9cc3d9b5ff0fc216a4cdf74734adafe5d9978ce79f379df378d8ac0b9",
@@ -104,7 +108,7 @@ WRITE_STEPS = {
     # Kit 0.2: the De-Squeeze Display menu, a NEW menu item for this body (dsqmenu_zve10m2_v1, modding/ZVE10M2_PORT_DSQMENU.md): the hidden
     # Viewfinder Magnifi. item (this body has no viewfinder) shown in menu column 3 as De-Squeeze Display, with nine rows and a code block that
     # sets the preview lines S16 sets up. The A7 IV helper's levels 37 / 38 (readcheck.c unchanged, -DPB_H=helper_pp/expected_pb_dsqmenu_zve10m2_v1.h,
-    # helper_pp/build_pp.sh). After S16, its put back before S17 (zve10m2_apply.py --dsq-menu). Emulated; NOT RUN on a ZV-E10 II.
+    # helper_pp/build_pp.sh). After S16, its put back before S17 (zve10m2_apply.py --dsq-menu). Works on giovaaaaar's ZV-E10 II (issue 14).
     "U37": ("libJit_zve10m2_U37.so", "44467603fc7640b45fbd81dc745026f7ee6f2abbc3a3c91e21f1fcae21ccc004",
             "apply the De-Squeeze Display menu dsqmenu_zve10m2_v1 (3:2, 2:1, 2.25:1, 2.39:1, 2.55:1, 1.33V, 1.5V, 1.6V, 1.7V in movie and stills)"),
     "U38": ("libJit_zve10m2_U38.so", "9d2f99248dc6ee68e55990be137ab8c71c216edd81d709b0bd529cc8ee2267d2", "put back the De-Squeeze Display menu dsqmenu_zve10m2_v1"),
@@ -115,11 +119,16 @@ WRITE_STEPS = {
             "apply keeprec_zve10m2_v1 (drvparam vtable +0x10 at 0x00d5ce68 -> stock ret0 stub 0x00136295 to preserve L5/W5 stored records)"),
     "R17": ("libJit_zve10m2_R17.so", "11061fc66ce5b67efd042afe256a3cd48b0db27182dd23acf99a72faa7a99842",
             "put back keeprec_zve10m2_v1"),
-    # Diagnostic-only CAM_VD_SEQUENCE fault bypass (--no-vdseq-panic): level 16/17 .bss debug flag bit 6 (0x015ff16c: 0 -> 0x00400000 LE 00004000).
+    # WITHDRAWN in kit 0.5 (24 December 2026): P16, the CAM_VD_SEQUENCE fault bypass (--no-vdseq-panic): level 16/17 debug flag bit 6 (0x015ff16c: 0 -> 0x00400000
+    # LE 00004000). No script sends it any more (WITHDRAWN, below). Its entry stays: a run has to know this library if an earlier kit left it on the camera, and
+    # the tests need it to show that P17 undoes it. P17, which clears the flag, is sent as before.
+    # What testers found: the camera then freezes instead of restarting (issues 3 and 14), and the flag lies in the block 0x015ff080..0x015ff17f that the
+    # camera SAVES at a switch-off (item 0x30072, as the unit-count byte below): on santiagoospy's camera the bit survived a battery pull (issue 7).
     "P16": ("libJit_zve10m2_P16.so", "b9b13083d930fa6a3934623f65d2e56466b3c5a43fa3d62e64d1bff9fe9e8fd5",
-            "apply novdpanic_zve10m2_v1 (diagnostic-only: set bit 6 of .bss debug flag 0x015ff16e to bypass CAM_VD_SEQUENCE fault at 0x00481c16)"),
+            "apply novdpanic_zve10m2_v1 (WITHDRAWN in kit 0.5, not sent any more: it set bit 6 of the debug flag 0x015ff16e, so that the camera's own stop at 0x00481c16 was skipped. "
+            "Testers' cameras then FROZE instead of restarting, and the camera SAVES this flag: it can outlast a battery pull)"),
     "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
-            "put back novdpanic_zve10m2_v1"),
+            "put back novdpanic_zve10m2_v1 (clears the debug flag 0x015ff16e that the withdrawn step P16 set)"),
 }
 # 2026-12-23, THE SAVED 5.7K SETTING. Until kit 0.4 the step K16 set byte 0x15ff090 to 3 (how many scaler units the camera uses). The camera saves that byte at a
 # switch-off (item 0x30072) and loads it at every start, so it outlived a battery pull, and with 3 the rule that reads it (0x483950) ends in its FATAL for modes
@@ -127,6 +136,7 @@ WRITE_STEPS = {
 # only if it reads 3. There is no UC17: it would write the 3. Emulated only.
 WRITE_STEPS["UC16"] = ("libJit_zve10m2_UC16.so", "6c8ed0a93478e1b22c98b6a76edd4d9464e04b785bb8f461cb81e144fd564a0d",
                        "the saved scaler unit-count setting back to the camera's own 0, if a kit before 0.4 left it at 3 (units0_zve10m2_v1)")
+WITHDRAWN = {"P16": "it turned the camera's restart into a freeze (issues 3 and 14), and the camera saves the flag it sets (issue 7)"}      # never sent again: main()
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800}[k[0]] + int(k[1:])
                for k in WRITE_STEPS if k != "UC16"})
@@ -247,6 +257,140 @@ def check_result(data):
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": head.startswith("zve10m2read ") and HEADER_ID in head, "euid": "not read",
             "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(s3["problem_lines"]), "complete": "== done" in lines[-3:],
             "s3": s3, "_pages": pages}
+
+
+# WHAT A DUMP SAYS ABOUT A RESTART (kit 0.5, 2026-12-24, issue 17). A step says DONE after it has read every place back; a restart of the camera then puts
+# everything back to stock, and several testers' ZV-E10 IIs restart by themselves. The coprocessor keeps its log at 0xe0000 over such a restart (a battery pull
+# clears it) and writes a crash record into it first. The record found so far (issues 3, 4, 6, 7, 9 and 17) is a stop its software makes on purpose: task
+# CAM_VD_SEQUENCE counts frames that did not finish and, at 11, writes to address 0 ("FW: S-Ele Refresh ng force exception"). That reading is
+# jeromykovatana's (issues 4 and 6); donisioloswijk122-oss (issue 3) and preston-inter (issue 9) confirmed it from their own dumps.
+# In that task (0x4a172c) r9 is the last frame's time stamp, 2 MHz from the coprocessor's start (32 bits: it wraps after 35.8 minutes), and fp the frames
+# counted since: the record also says how long after the start the stop came, and how fast the picture ran until then.
+KEPT_LOG, KEPT_LOG_BYTES = 0xE0000, 0x20000
+OWN_STOP = ("CAM_VD_SEQUENCE", 0x00481C16, 0x00481C09)                      # task, pc, lr
+SAVED_UNITS, SAVED_FLAG = 0x015FF090, 0x015FF16E                            # K16 of kits before 0.4, and the withdrawn P16: both in the block the camera saves (item 0x30072)
+
+
+def crash_records(text):
+    """The crash records in the text of the coprocessor's kept log, oldest first."""
+    out = []
+    for part in text.split("[register dump]")[1:]:
+        part = part.split("kprint log @")[0]                                # up to the first line of the next start
+        reg = {k: int(v, 16) for k, v in re.findall(r"\b(r\d+|fp|lr|pc): (0x[0-9a-fA-F]{8})", part)}
+        task, cause = re.search(r"Running Task: (\S+)", part), re.search(r"cause: \d+\(([^)]+)\)", part)
+        rec = {"task": task.group(1) if task else None, "cause": cause.group(1) if cause else None, "pc": reg.get("pc"), "lr": reg.get("lr")}
+        rec["own_stop"] = (rec["task"], rec["pc"], rec["lr"]) == OWN_STOP
+        if rec["own_stop"] and reg.get("r9") and "fp" in reg:
+            seconds = reg["r9"] / 2e6
+            if 20 <= reg["fp"] / seconds <= 130:                            # outside that the time stamp has wrapped: no time is given
+                rec["seconds"], rec["frame_rate"] = round(seconds, 1), round(reg["fp"] / seconds, 1)
+        out.append(rec)
+    return out
+
+
+def kept_log(blob):
+    """The coprocessor's kept log: how often it has started again since the log was cleared, and the crash records. None if it is not there."""
+    if not blob or blob[:4] != b"GOLK":
+        return None
+    text = blob[12:16 + struct.unpack_from("<I", blob, 4)[0]].decode("latin-1")
+    return {"started_again": text.count("Detect & keep kprint log"), "crash_records": crash_records(text)}
+
+
+def site_counts(f):
+    """The coprocessor's places without the stored records (those are filled at run time): (how many, stock, this kit's values)."""
+    st = [s["state"] for s in f["coprocessor_sites"] if not s["name"].startswith("stored_record_")]
+    return len(st), st.count("STOCK"), st.count("TARGET") + st.count("TARGETA")
+
+
+def all_stock(f):
+    """Nothing of this kit is in place: every coprocessor place and the encoder side hold the camera's own values."""
+    n, stock, _ = site_counts(f)
+    return bool(n) and stock == n and f["encoder_state"] == "stock" and not any(v.startswith("applied") for v in f.get("stored_records", {}).values())
+
+
+def newest_applied(sessions):
+    """The newest saved run that wrote steps, if it applied: {"what", "steps", "started_utc"}. None if it put back, or if there is none.
+    sessions: (folder name, manifest), newest first."""
+    for folder, man in sessions:
+        res = man.get("results") or {}
+        one = res.get("one_session")
+        if one:
+            done = [e.get("step") for e in one.get("steps", []) if e.get("ok")]
+        else:
+            done = [res.get("which")] if (((res.get("ct6") or {}).get("result") or {}).get("s3") or {}).get("ok") else []
+        done = [k for k in done if k in WRITE_STEPS and k != "UC16"]        # UC16 clears a saved byte: it neither applies nor puts back
+        if done:
+            if all(WRITE_STEPS[k][2].startswith("put back") for k in done):
+                return None
+            return {"folder": folder, "what": res.get("what") or done[0], "steps": done, "started_utc": man.get("started_utc")}
+    return None
+
+
+def ago(started_utc, now=None):
+    """ "3 minutes" since a session's start stamp (20261224T050131Z), or None."""
+    import calendar
+    try:
+        s = (time.time() if now is None else now) - calendar.timegm(time.strptime(started_utc, "%Y%m%dT%H%M%SZ"))
+    except (TypeError, ValueError):
+        return None
+    if s < 0:
+        return None
+    return "%d seconds" % s if s < 90 else "%d minutes" % round(s / 60) if s < 5400 else "%d hours" % round(s / 3600)
+
+
+def what_it_says(f, applied=None, now=None):
+    """The state of the camera in plain words, from a check's or a dump's facts and the newest run that applied steps (newest_applied)."""
+    out = []
+    n, stock, ours = site_counts(f)
+    log = (f.get("decoded") or {}).get("kept_log")
+    crashes = (log or {}).get("crash_records", [])
+    encoder = f["encoder_state"]
+    restarted = all_stock(f) and applied is not None
+    if all_stock(f):
+        out.append("Nothing of this kit is in place: all %d places on the camera core and the whole encoder side hold the camera's own values (stock)." % n)
+    elif n and stock == n and encoder != "stock":
+        out += ["A MIXED STATE: the camera core is back at stock, but the encoder side is not (%s). Clips come out with a wrong shape." % encoder,
+                "  Switching off and on with the battery in can leave this, and so can taking the battery out with the USB cable still in (issue 6).",
+                "  Unplug USB, take the battery out for 10 seconds, and switch on again."]
+    else:
+        out.append("Of this kit's values, %d of %d places on the camera core are in place; the encoder side: %s." % (ours, n, encoder))
+    if restarted:
+        since = ago(applied.get("started_utc"), now)
+        out += ["The newest run that applied steps (%s: %s%s) ended with each of them DONE, read back from the camera." % (
+                    applied["what"], " ".join(applied["steps"]), "; started %s before this" % since if since else ""),
+                "  So they were in place then, and the camera has started again since: that puts everything back to stock."]
+        if log is None:
+            out.append("  Run dump_info before you take the battery out: it reads whether the camera restarted by itself.")
+        elif crashes and len(crashes) >= log["started_again"]:
+            out.append("  IT RESTARTED BY ITSELF: see the crash record below.")
+        elif crashes:
+            out.append("  Its log shows %d restarts since the battery was last out, %d of them after a crash." % (log["started_again"], len(crashes)))
+        else:
+            out.append("  The camera core's log holds no crash: the battery was out, or the camera was switched off and on.")
+    if crashes:
+        c1 = crashes[-1]
+        out.append("The camera core's log (kept over a restart, cleared when the battery is taken out) holds %d crash record%s. The newest: task %s, pc %s, lr %s." % (
+            len(crashes), "" if len(crashes) == 1 else "s", c1["task"], *("0x%08x" % v if v is not None else "?" for v in (c1["pc"], c1["lr"]))))
+        if c1["own_stop"]:
+            out.append("  That is the camera's own stop: 11 frames did not finish, so it restarts itself. Other ZV-E10 IIs do the same (README, What testers found).")
+        if c1.get("seconds"):
+            rate = c1["frame_rate"]
+            kind = " (a 24p movie view)" if 47 <= rate <= 48.6 else " (a stills view, or a movie view at 30p or 60p)" if 59 <= rate <= 60.5 else ""
+            out.append("  It came %.1f seconds after the camera core had started; until then the picture ran at %.1f frames a second on average%s." % (c1["seconds"], rate, kind))
+    saved = (f.get("decoded") or {}).get("saved_settings")
+    mode = (f.get("decoded") or {}).get("live_mode")
+    if mode:
+        changed = mode in [int(m, 16) for m in f.get("stored_records", {})]
+        out.append("The sensor's drive mode when this was read: 0x%x, %s.%s" % (
+            mode, "one of the five movie modes that the kit changes" if changed else
+            "not one of the five movie modes that the kit changes (right on Still; on Movie: check File Format and frame rate)",
+            " Scaler-unit byte (0x015ff090): %d." % saved["units"] if saved else ""))
+    if saved and saved["units"]:
+        out.append("The saved 5.7K setting (0x015ff090) holds %d, not the camera's own 0. A battery pull does not clear it: README, The saved 5.7K setting." % saved["units"])
+    if saved and saved["flag"] & 0x40:
+        out.append("The flag that --no-vdseq-panic of kits 0.2 to 0.4 set (0x015ff16e) is still there: if the picture fails, the camera freezes instead of restarting.")
+        out.append("  The camera saves it, so it can outlast a battery pull. How to clear it: README, The withdrawn freeze option.")
+    return out
 
 
 def encoder_state(lm, av, designs):
@@ -435,6 +579,7 @@ def decode_pages(pages):
         vdseq["data_0x1615aa0"] = ["0x%08x" % w for w in words]
         vdseq["r5_0x1615ab0"] = "0x%08x" % words[4]
         vdseq["r1_0x1615ab4"] = "0x%08x" % words[5]
+        out["live_mode"] = words[11]                                            # 0x01615acc: the drive mode the sensor runs in at this moment
     b = mem(0x1616270, 48)
     if b is not None:
         words = list(struct.unpack("<12I", b))
@@ -446,6 +591,12 @@ def decode_pages(pages):
         vdseq["ctx_0x1325cf8"] = ["0x%08x" % w for w in words]
     if vdseq:
         out["vdseq_diag"] = vdseq
+    log = kept_log(mem(KEPT_LOG, KEPT_LOG_BYTES))
+    if log is not None:
+        out["kept_log"] = log
+    units, flag = mem(SAVED_UNITS, 1), mem(SAVED_FLAG, 1)
+    if units is not None and flag is not None:
+        out["saved_settings"] = {"units": units[0], "flag": flag[0]}
     return out
 
 
@@ -613,9 +764,72 @@ def selftest(lib):
           "--remove-only: deletes another step's library of this kit too, writes nothing")
     s, sim, stopped = R.simulate(lib, R.body_remove_only, files={lp: b"someone else's"})
     check(stopped and D not in R.sent(s) and lp in sim.fs, "--remove-only: leaves a file that is none of this kit's")
+    if WHICH == "dump":
+        for what in restart_selftest():
+            check(True, what)
     check(set(EARLIER_LIBS) <= set(R.KNOWN_LIBS) and all(sha in R.KNOWN_LIBS for _, sha in PINS.values()) and not set(EARLIER_LIBS) & {sha for _, sha in PINS.values()},
           "every library of this kit (%d) is one a run may delete" % len(PINS))
     check(len(R.refusals(lib)) == 15, "the guard refuses the 15 listed packets (changed library, other paths, backup, flash and debug writes ...)")
+    return done
+
+
+def restart_selftest():
+    """The reading of a restart, on made-up logs, facts and saved sessions (nothing of a tester's). Returns the lines that passed."""
+    done = []
+
+    def check(cond, what):
+        if not cond:
+            raise AssertionError("self-test failed: " + what)
+        done.append(what)
+
+    start, again = "\n\n\n\n\nInitialize kprint log @ 0x000E0000\nFirmVer: made up\n", "\n\nDetect & keep kprint log @ 0x000E0000\nFirmVer: made up\n"
+
+    def crash(ticks, frames, pc=OWN_STOP[1], task=OWN_STOP[0]):
+        return ("Snapshot Debug Image Saved\n\n[register dump]\nr0: 0x00000000  r1: 0x01615ab4\nr8: 0x00000000  r9: 0x%08x r10: 0x00000000  fp: 0x%08x\n"
+                "ip: 0x00000000  sp: 0x00000000  lr: 0x00481c09  pc: 0x%08x\n\n[stack dump]\n0x02c6ff40: 0x00000000\n\n[current task]\n"
+                "Running Task: %s (tid:0x000000aa)\n\n[Exception Syndrome]\ncause: 4(data abort)\n" % (ticks, frames, pc, task))
+
+    def log(text):
+        raw = text.encode("latin-1")
+        return (b"GOLK" + struct.pack("<II", len(raw) - 4, 0) + raw).ljust(KEPT_LOG_BYTES, b"\xff")
+
+    k = kept_log(log(start))
+    check(k == {"started_again": 0, "crash_records": []} and kept_log(b"\xff" * KEPT_LOG_BYTES) is None and kept_log(None) is None,
+          "kept log: a cold start holds no crash record; no log there reads as none")
+    k = kept_log(log(start + crash(200000000, 5994) + again + crash(400000000, 9590) + again))
+    r = k["crash_records"]
+    check(k["started_again"] == 2 and len(r) == 2 and all(x["own_stop"] and x["cause"] == "data abort" for x in r)
+          and [(x["seconds"], x["frame_rate"]) for x in r] == [(100.0, 59.9), (200.0, 48.0)], "kept log: two crash records, each with its time after the start and its frame rate")
+    r = kept_log(log(start + crash(2000000, 90000) + again + crash(200000000, 5994, pc=0x00123456) + again))["crash_records"]
+    check(r[0]["own_stop"] and "seconds" not in r[0] and not r[1]["own_stop"] and "seconds" not in r[1], "kept log: a wrapped time stamp gives no time; another crash is not taken for the camera's own stop")
+    site = lambda state, name="cell00": {"name": name, "state": state}
+    facts = lambda states, enc="stock", **dec: {"coprocessor_sites": [site(x) for x in states] + [site("OTHER (not counted: filled at run time)", "stored_record_0x8c0")],
+                                                "encoder_state": enc, "stored_records": {"0x8c0": "stock (NTSC)"}, "decoded": dec}
+    step = lambda k, ok=True: {"step": k, "ok": ok}
+    run = lambda steps, what="apply": ("CT6_x", {"started_utc": "20261224T050000Z", "results": {"what": what, "one_session": {"steps": steps}}})
+    applied = newest_applied([("CT6_y", {"results": {"which": "dump", "ct6": {"result": {"s3": {}}}}}), run([step("check"), step("L13"), step("L5")])])
+    check(applied and applied["steps"] == ["L13", "L5"] and newest_applied([run([step("L20"), step("L6")], "putback"), run([step("L13")])]) is None
+          and newest_applied([run([step("check"), step("L13", False)]), run([step("check"), step("UC16")])]) is None and newest_applied([]) is None,
+          "saved sessions: the newest run that applied steps is found; a put back after it, or no DONE step, counts as none")
+    now = 1798088580.0                                                                  # 2026-12-24 05:03:00 UTC: three minutes after the made-up run
+    one = kept_log(log(start + crash(200000000, 5994) + again))
+    text = "\n".join(what_it_says(facts(["STOCK"] * 3, kept_log=one), applied, now))
+    check("Nothing of this kit is in place" in text and "apply: L13 L5; started 3 minutes before this" in text and "RESTARTED BY ITSELF" in text and "a stills view" in text,
+          "everything stock after a run that ended DONE, and a crash record: the text says that the camera restarted by itself")
+    text = "\n".join(what_it_says(facts(["STOCK"] * 3, kept_log=kept_log(log(start))), applied, now))
+    check("started again since" in text and "holds no crash" in text and "BY ITSELF" not in text, "the same without a crash record: no claim that it restarted by itself")
+    text = "\n".join(what_it_says(facts(["STOCK"] * 3), None, now))
+    check("Nothing of this kit is in place" in text and "started again" not in text, "everything stock and no run before it: no restart is claimed")
+    text = "\n".join(what_it_says(facts(["TARGET", "TARGET", "STOCK"], "4K open gate applied (L19, 3840x2560)", kept_log=one), applied, now))
+    check("2 of 3 places" in text and "started again since" not in text and "1 crash record" in text, "the open gate in place: said so, and an older crash record is still shown")
+    text = "\n".join(what_it_says(facts(["STOCK"] * 3, "5.76K open gate applied (K19, 5760x3840)"), applied, now))
+    check("MIXED STATE" in text and "Unplug USB" in text, "the camera core at stock and the encoder side not: a mixed state, with the way out")
+    text = "\n".join(what_it_says(facts(["STOCK"], saved_settings={"units": 3, "flag": 0x40}), None, now))
+    check("saved 5.7K setting" in text and "--no-vdseq-panic" in text and "saved" not in "\n".join(what_it_says(facts(["STOCK"], saved_settings={"units": 0, "flag": 0}), None, now)),
+          "the two values the camera saves: named when they are set, silent when they are the camera's own")
+    say_mode = lambda mode: "\n".join(what_it_says(facts(["STOCK"], live_mode=mode, saved_settings={"units": 0, "flag": 0}), None, now))
+    check("0x8c0, one of the five" in say_mode(0x8C0) and "Scaler-unit byte (0x015ff090): 0." in say_mode(0x8C0) and "0x820, not one of the five" in say_mode(0x820)
+          and "drive mode" not in say_mode(0), "the live drive mode: named, with whether the kit changes it, and the scaler-unit byte")
     return done
 
 
@@ -634,6 +848,11 @@ def report(session, facts, which):
              "identity: %d same, %d differ" % (f["identity_same"], f["identity_differs"]),
              "kernel: %s" % f["kernel_version"], "command line: %s" % f["kernel_command_line"],
              "encoder side: %s" % f["encoder_state"]]
+    alone = getattr(session, "step", None) is None                      # not the check at the start of an apply's one session (one_session.StepSession)
+    words = what_it_says(f, newest_applied(saved_manifests())) if alone else []
+    if words:
+        lines += ["WHAT THIS SAYS:"] + ["  " + w for w in words]
+    head = len(lines)
     for s in f["coprocessor_sites"]:
         lines.append("  coprocessor %-22s %s len %-4d %s%s" % (s["name"], s["address"], s["length"], s["state"], "" if s["shown"] is None else "  (" + s["shown"] + ")"))
     lines.append("stored records: " + ", ".join("%s %s" % kv for kv in f.get("stored_records", {}).items()))
@@ -695,19 +914,34 @@ def report(session, facts, which):
     if "main_log_lines" in f:
         lines.append("main-processor log: %d lines copied (in the result file)" % f["main_log_lines"])
     session.save_bytes("zve10m2_report.txt", ("\n".join(lines) + "\n").encode())
-    for ln in lines[:9] + lines[-6:]:
+    for ln in lines[:7] + lines[head:head + 2] + lines[-6:]:
         session.say(ln)
+    if words:
+        session.say("")
+        for ln in lines[7:head]:
+            session.say(ln)
+
+
+def saved_manifests():
+    """The saved sessions of this kit, newest first: (folder name, manifest). A session still running has none."""
+    root = c.PRIVATE_ROOT
+    if not root.is_dir():
+        return
+    for folder in sorted((p for p in root.iterdir() if p.is_dir() and p.name.startswith("CT6_")), reverse=True):
+        try:
+            man = json.loads((folder / "manifest.json").read_text(encoding="utf8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(man, dict):
+            yield folder.name, man
 
 
 def last_saved_sha():
     """The SHA-256 of the result the newest saved session of this kit fetched, or None."""
-    root = c.PRIVATE_ROOT
-    if not root.is_dir():
-        return None
-    for folder in sorted((p for p in root.iterdir() if p.is_dir() and p.name.startswith("CT6_")), reverse=True):
+    for _, man in saved_manifests():
         try:
-            return json.loads((folder / "manifest.json").read_text(encoding="utf8"))["results"]["ct6"]["result"]["sha256"]
-        except (OSError, KeyError, TypeError, ValueError):
+            return man["results"]["ct6"]["result"]["sha256"]
+        except (KeyError, TypeError):
             continue
     return None
 
@@ -723,8 +957,11 @@ def main():
     ap.add_argument("--remove-library", metavar="SHA256", help="a libJit.so left on the camera's service partition that is none of this kit's: delete it first, "
                                                                "only if its SHA-256 is this (a library of this kit is deleted without being named)")
     ap.add_argument("--firmware-shown")
-    ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (%s): it changes the running camera's memory" % ", ".join(WRITE_STEPS))
+    ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (%s): it changes the running camera's memory" % ", ".join(k for k in WRITE_STEPS if k not in WITHDRAWN))
     a = ap.parse_args()
+    if a.which in WITHDRAWN and not (a.dry_run or a.selftest):
+        raise SystemExit("%s was withdrawn in kit 0.5: %s. To clear that flag: a put back with --no-vdseq-panic (README, The withdrawn freeze option). Nothing was sent."
+                         % (a.which, WITHDRAWN[a.which]))
     if a.which in WRITE_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
         raise SystemExit("%s is a write step: %s. It needs --writes-memory as well. Use zve10m2_apply.py. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
     if a.remove_library:
@@ -772,7 +1009,8 @@ def main():
             if lr:
                 print("A library an earlier session had left on the camera (%s) was %s." % (lr["name"], "deleted first" if lr["gone"] else "NOT deleted: it is still there"))
             if a.which in WRITE_STEPS:
-                print("This was a WRITE step. A cold boot (battery out for 10 seconds) undoes everything written. Whether the power switch alone does on the ZV-E10 II is not known (on the A7 IV it does not, on the A7S III it does): keep the camera on between steps.")
+                print("This was a WRITE step. A cold boot (USB unplugged, battery out for 10 seconds) undoes it%s. The power switch alone can leave a mixed state (issue 6): keep the camera on between steps."
+                      % (", but this step's flag is one the camera SAVES: README, The withdrawn freeze option" if a.which == "P17" else ""))
             else:
                 print("Nothing on the camera was changed. Unplug and replug the USB cable before another run; a cold boot (battery out) clears the result file.")
 

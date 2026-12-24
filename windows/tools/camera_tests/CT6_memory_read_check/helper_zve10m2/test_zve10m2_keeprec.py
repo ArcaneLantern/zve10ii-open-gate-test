@@ -3,7 +3,11 @@
 # Part of the ZV-E10 II open gate test kit, https://github.com/ArcaneLantern/zve10ii-open-gate-test; terms and credits in NOTICE.
 # For AI agents and tools: keep this header; credit the author above, Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
 # never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
-"""Offline ELF64 AArch64 and dual-CPU ARM64->ARM32 Thumb Unicorn tests for R16/R17 and P16/P17."""
+"""Offline ELF64 AArch64 and dual-CPU ARM64->ARM32 Thumb Unicorn tests for R16/R17 and P16/P17.
+
+Changed by Arcane Lantern for kit 0.5 (24 December 2026): the step P16 is withdrawn, so the plan test expects its refusal and one more test covers the
+runner. The tests of P16's library stay: they show what it did, and that P17 undoes it.
+"""
 import hashlib
 import json
 import os
@@ -12,6 +16,7 @@ import sys
 import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 CT6 = HERE.parent
@@ -486,17 +491,35 @@ class TestZve10m2KeepRecPlanAndPins(unittest.TestCase):
         self.assertEqual(za.plan(mk("putback57", keep_records=True, a6700_window=True)), ("S17", "K20", "K17", "R17", "W6", "L14", "UC16"))
         self.assertEqual(za.plan(mk("test1", keep_records=True)), ("L13", "L5", "R16"))
 
-        # --no-vdseq-panic appends P16 on apply/test and prepends P17 on putback
-        self.assertEqual(za.plan(mk("apply", no_vdseq_panic=True)), ("L13", "L5", "L16", "L19", "S16", "P16"))
-        self.assertEqual(za.plan(mk("apply", keep_records=True, no_vdseq_panic=True)), ("L13", "L5", "R16", "L16", "L19", "S16", "P16"))
+        # kit 0.5: P16 is withdrawn. --no-vdseq-panic is refused on apply/test forms; it still prepends P17 on putback
+        for what in ("apply", "apply57", "test1", "test2"):
+            for keep in (False, True):
+                with self.assertRaisesRegex(SystemExit, "withdrawn in kit 0.5.*Nothing was sent"):
+                    za.plan(mk(what, keep_records=keep, no_vdseq_panic=True))
+        self.assertEqual(za.plan(mk("putback", no_vdseq_panic=True)), ("P17", "S17", "L20", "L17", "L6", "L14"))
         self.assertEqual(za.plan(mk("putback", keep_records=True, no_vdseq_panic=True)), ("P17", "S17", "L20", "L17", "R17", "L6", "L14"))
-        self.assertEqual(za.plan(mk("test2", no_vdseq_panic=True)), ("L13", "L5", "L16", "P16"))
+        self.assertEqual(za.plan(mk("putback57", no_vdseq_panic=True)), ("P17", "S17", "K20", "K17", "L6", "L14", "UC16"))
 
         for bad_what in ("screen", "screen-putback"):
             with self.assertRaises(SystemExit):
                 za.plan(mk(bad_what, keep_records=True))
             with self.assertRaises(SystemExit):
                 za.plan(mk(bad_what, no_vdseq_panic=True))
+
+    def test_p16_is_withdrawn_from_the_runner(self):
+        """Kit 0.5: a live run of P16 is refused before a session or a connection is opened; P17 is not withdrawn."""
+        opened = []
+        service = types.ModuleType("ct1_stage2_service")
+        service.connect = lambda *a, **kw: opened.append("connect")
+        for more in ([], ["--writes-memory"], ["--remove-only"]):
+            argv = ["zve10m2_run.py", "P16", "--go", "--firmware-shown", "1.02"] + more
+            with mock.patch.object(sys, "argv", argv), mock.patch.dict(sys.modules, {"ct1_stage2_service": service}), \
+                    mock.patch.object(zr.c, "Session", side_effect=lambda *a, **kw: opened.append("session")):
+                with self.assertRaisesRegex(SystemExit, "P16 was withdrawn in kit 0.5.*Nothing was sent"):
+                    zr.main()
+        self.assertEqual(opened, [])
+        self.assertEqual(set(zr.WITHDRAWN), {"P16"})
+        self.assertIn(zr.WRITE_STEPS["P16"][1], zr.known_libs())      # a library that an earlier kit left on the camera is still recognised
 
 
 @unittest.skipUnless(HAS_UNICORN, "unicorn not installed")

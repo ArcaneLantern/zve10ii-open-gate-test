@@ -7,7 +7,7 @@
 # never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 # The desktop window of this kit: the launchers' applies with buttons and boxes (desktop/README.md). Run setup.command first.
 # Needs a Python with Tk 8.6 (python.org's installer has it).
-VERSION="0.4"
+VERSION="0.5"
 printf '\033]0;%s\007' "ZV-E10 II window - kit $VERSION"
 echo "==== ZV-E10 II window, kit $VERSION ===="
 echo "ZV-E10 II open gate test kit $VERSION (build c7a52395f42e8df4b6828048bb517565) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern"
