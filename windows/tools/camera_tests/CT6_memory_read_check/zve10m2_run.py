@@ -129,6 +129,34 @@ WRITE_STEPS = {
             "Testers' cameras then FROZE instead of restarting, and the camera SAVES this flag: it can outlast a battery pull)"),
     "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
             "put back novdpanic_zve10m2_v1 (clears the debug flag 0x015ff16e that the withdrawn step P16 set)"),
+    # Dynamic open-gate DDX BASE (0x8000) lookup fix (ddxbase_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE): levels 16/17.
+    "D16": ("libJit_zve10m2_ddx16.so", "2bbbb6c64f9b62a4bf418f6c3104e5883d537c72fe77bf4bb36cdf6195be044c",
+            "write the ddxbase_zve10m2_v1 Thumb-2 cave into cpapp-b.bin RAM at 0xbc3f40..0xbc3fe4 (< 0xbc4000; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "D17": ("libJit_zve10m2_ddx17.so", "7dda20cf10ead84bbee1051b0a1e4dae9b6c6b1d4cfd9d627f9dcfdba0256f65",
+            "zero the ddxbase_zve10m2_v1 Thumb-2 cave in cpapp-b.bin RAM (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "E16": ("libJit_zve10m2_ddxc16.so", "e6356eb2a4c6b7dbc8d73441f497ecee4e7002284de2ab7d73c026b63b2f1154",
+            "commit ddxbase_zve10m2_v1 live hook in cpapp-b.bin RAM at 0x8649c4 (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "E17": ("libJit_zve10m2_ddxc17.so", "238ce9b96f02d4686b537e1fb42b4cf1567e17bdb1687f8124043342136baea1",
+            "put back ddxbase_zve10m2_v1 live hook in cpapp-b.bin RAM at 0x8649c4 (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    # Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE): levels 19/20.
+    "X19": ("libJit_zve10m2_xml19.so", "db4cff3a380a0ead9b8bf5afa9e824d7619022dfc8bd81c26166376ed33f991d",
+            "apply xml3x2_zve10m2_v1 (84B NrtMetaWrapper::Init cave at 0x67128 + Long-GOP AVC level 0x1fd250 in libmpr.so)"),
+    "X20": ("libJit_zve10m2_xml20.so", "4895d26917e0375dd8e90b1038c5ed035a0b87b62db70ef7e3222de2bf5abc07",
+            "put back xml3x2_zve10m2_v1"),
+    # Tiered safe V30/V60 card-speed cap <= 400 Mbps (cardspeed400_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE): levels 36/37/38.
+    "c36": ("libJit_zve10m2_cs400_36.so", "edcd72b58a37787f312fc230b7428aba31071c43f829ccd79e69d649a814d0c4",
+            "check cardspeed400_zve10m2_v1 (read-only: RateCheck::GetMediaTransferRateInh + Normal_AVC_Intra_{4K,FHD})"),
+    "c37": ("libJit_zve10m2_cs400_37.so", "40ce45da2cbb786a8344f9965e2d65977c2152b0b4d871d485aebccc373e8407",
+            "apply cardspeed400_zve10m2_v1 (allow V30/V60 <= 400 Mbps in libmpr.so; 500M-600M remain blocked)"),
+    "c38": ("libJit_zve10m2_cs400_38.so", "4a299895fdae66f5631cec7f42bb77a17f8283552e77e342f3132a5b9f05527d",
+            "put back cardspeed400_zve10m2_v1"),
+    # Third-party battery % display + caution #0x41b bypass (battpct_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE): levels 36/37/38.
+    "j36": ("libJit_zve10m2_batt_36.so", "d09e503d3ff30c429f0a0f67079468bed8a8ae0ffeb1e9f0d428b518621f0577",
+            "check battpct_zve10m2_v1 (read-only: 12 percentage sites + 4 accepted-caution #0x41b reads in appFw.so)"),
+    "j37": ("libJit_zve10m2_batt_37.so", "4e2215bc38cca7754ba24ebd5b7b4871556af4bf8a806cb0da6ac5f117dff680",
+            "apply battpct_zve10m2_v1 (third-party battery percentage display + caution #0x41b bypass in appFw.so)"),
+    "j38": ("libJit_zve10m2_batt_38.so", "29fa86c631bf60b90dfab3300981b0d065e066eac76ca42598b96e67c7bd078d",
+            "put back battpct_zve10m2_v1"),
 }
 # 2026-12-23, THE SAVED 5.7K SETTING. Until kit 0.4 the step K16 set byte 0x15ff090 to 3 (how many scaler units the camera uses). The camera saves that byte at a
 # switch-off (item 0x30072) and loads it at every start, so it outlived a battery pull, and with 3 the rule that reads it (0x483950) ends in its FATAL for modes
@@ -138,7 +166,7 @@ WRITE_STEPS["UC16"] = ("libJit_zve10m2_UC16.so", "6c8ed0a93478e1b22c98b6a76edd4d
                        "the saved scaler unit-count setting back to the camera's own 0, if a kit before 0.4 left it at 3 (units0_zve10m2_v1)")
 WITHDRAWN = {"P16": "it turned the camera's restart into a freeze (issues 3 and 14), and the camera saves the flag it sets (issue 7)"}      # never sent again: main()
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800}[k[0]] + int(k[1:])
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "D": 3200, "E": 3300, "X": 3100, "c": 3800, "j": 3500}[k[0]] + int(k[1:])
                for k in WRITE_STEPS if k != "UC16"})
 LEVELS["UC16"] = 2616
 
@@ -174,15 +202,16 @@ def write_result(data):
     text = data.decode("utf8", "replace")
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
-    outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
+    verdict = next((ln for ln in lines if ln.startswith("== level ") and " verdict: " in ln), None)
+    outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % step_level(WHICH)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
                    "timing_variant": variant, "problem_lines": problems}}
 
 
