@@ -30,6 +30,9 @@ Liancycling's method (issue 6); giovaaaaar's camera records as long as the steps
 two cameras of issue 3 restarted although the steps went in on Movie, one of them on Movie from before the cold boot. And the kit says what DONE is worth: it was read back from the camera, and it holds until the
 camera restarts.
 
+KIT 0.6 changes the closing session only: it waits until the cable has really been out (no camera on USB for GONE seconds in a row). When a session
+ends, a camera can leave USB by itself for a moment, and until kit 0.5 any such moment counted as the unplug.
+
 ONE USB SESSION: every step of a run goes to the camera in ONE service session (one_session.py): one wait for the camera as a USB drive,
 no unplugging between steps. A run that writes (the applies, screen, the tests) starts that session with the kit's READ-ONLY check
 (check_readonly's library): nothing is written unless it says VERDICT READY, so no separate check_readonly run is needed first. Each step
@@ -120,7 +123,7 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14", "UC16")}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
-KIT_VERSION = "0.5"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
+KIT_VERSION = "0.6"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
 TESTS = ("test1", "test2")
 EXPECT = {"test1": "the taller sensor window (5952x3968, or 5952x3876 with --a6700-window) with the stock output size. Expected: a steady picture on MOVIE and 3840x2160 clips that hold the 3:2 window squeezed.",
           "test2": "diagnostic 1 plus the output size 3840x2560, WITHOUT the encoder step. Expected, and the correct result: a steady picture, and a recording that "
@@ -249,19 +252,77 @@ def wait_for_drive(first, how=CONNECT, timeout=600):
     return True
 
 
-def wait_for_replug(timeout=900):
-    """Wait until the camera has been unplugged and shows up as a USB drive again. False on timeout. A camera that restarts by itself looks the same
-    from here: it leaves USB and comes back (issue 17: the closing dump of test1 ran before the cable was touched). The dump tells the two apart."""
-    end = time.time() + timeout
-    while usb_state() != "other":                    # still plugged in, as a drive or in service mode
-        if time.time() > end:
-            return False
-        time.sleep(1)
-    while usb_state() != "drive":
-        if time.time() > end:
-            return False
-        time.sleep(2)
-    return True
+GONE = 8                                          # seconds in a row without the camera on USB that count as an unplug
+AWAY = ("(A camera that restarts by itself leaves USB and comes back too. If that takes %d seconds or more, this goes on before you have unplugged "
+        "anything, and the dump says so.)" % GONE)
+
+
+def wait_for_replug(timeout=900, state=None, clock=time):
+    """Wait until the cable was out (no camera on USB for GONE seconds in a row) and the camera shows up as a USB drive again. False on
+    timeout. When a session ends, the camera leaves USB by itself and is back as a drive within 1 to 3 seconds: that is not a replug. A camera that
+    restarts by itself leaves USB and comes back too; when that takes longer it looks like a replug, and the dump tells the two apart
+    (issue 17: the closing dump of test1 ran before the cable was touched)."""
+    state = state or usb_state
+    end, since, out = clock.time() + timeout, None, False
+    while clock.time() <= end:
+        seen = state()
+        if seen == "other":
+            since = clock.time() if since is None else since
+            out = out or clock.time() - since >= GONE
+        elif seen == "drive" and out:
+            return True
+        elif since is not None and not out:
+            since = None
+            say("(The camera is back on USB after a moment. After a session it does that by itself, and a camera that restarts does it too: the closing check will")
+            say(" say so. Still waiting: unplug the cable and leave it out while you look.)")
+        clock.sleep(1)
+    return False
+
+
+class FakeBus:
+    """A clock and a USB bus that play a list of (seconds, state): the offline check of wait_for_replug()."""
+
+    def __init__(self, *script):
+        self.now, self.script = 0.0, script
+
+    def time(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.now += seconds
+
+    def state(self):
+        end = 0
+        for seconds, seen in self.script:
+            end += seconds
+            if self.now < end:
+                return seen
+        return self.script[-1][1]
+
+
+def replug_selftest():
+    global say
+    keep, said = say, []
+    say = lambda text="": said.append(text)
+    cases = []
+    try:
+        own = ((2, "service"), (3, "other"))                  # the end of a session: testers' A1, A1 II and A9 III were away for 0.8 to 3.1 s
+        bus = FakeBus(*own, (999, "drive"))
+        cases.append((not wait_for_replug(60, bus.state, bus) and len(said) == 2, "the camera's own re-connect after a session is not taken for a replug"))
+        bus = FakeBus(*own, (10, "drive"), (20, "other"), (999, "drive"))
+        cases.append((wait_for_replug(60, bus.state, bus) and bus.now >= 35, "a real unplug and replug after it is"))
+        bus = FakeBus((1, "service"), (30, "other"), (999, "drive"))
+        cases.append((wait_for_replug(60, bus.state, bus) and bus.now >= 31, "a cable pulled at once counts too"))
+        bus = FakeBus((5, "drive"), (4, "other"), (10, "drive"), (15, "other"), (999, "drive"))
+        cases.append((wait_for_replug(60, bus.state, bus) and bus.now >= 34, "a cable out for 4 seconds does not count, the next time does"))
+        bus = FakeBus((5, "drive"), (999, "other"))
+        cases.append((not wait_for_replug(60, bus.state, bus), "a camera that does not come back ends in the timeout"))
+    finally:
+        say = keep
+    for ok, what in cases:
+        say("%s  closing check: %s" % ("PASS" if ok else "FAIL", what))
+    if not all(ok for ok, _ in cases):
+        raise SystemExit("STOP: the replug check's self-test failed. Nothing was sent to any device.")
 
 
 def movie_session(test=None):
@@ -270,7 +331,7 @@ def movie_session(test=None):
     say()
     say("=" * 78)
     say("One more session, and it only READS: whether the steps are still in place, the sensor's state in Movie and the rear panel's type.")
-    say(">>> 1. Unplug the USB cable.")
+    say(">>> 1. Unplug the USB cable. Leave it out until step 3.")
     say(">>> 2. Leave the camera on Movie and change nothing else. (If you applied with the mode on Still: set it to Movie now.)")
     if test:
         say("       Watch the rear screen for ten seconds. Write down: a picture? flashing? red or purple? does the camera switch itself off and on?")
@@ -279,10 +340,10 @@ def movie_session(test=None):
             say("       In this diagnostic the recording is EXPECTED to stop by itself after about a second (there is no encoder step). That is the correct result.")
         say("       If the camera restarts by itself: do NOT pull the battery. Wait until it is on again, leave it on Movie.")
     else:
-        say("       Look at the rear screen for five seconds and remember what it shows (the whole 3:2 picture? anything wrong?).")
+        say("       Look at the rear screen for ten seconds and remember what it shows (the whole 3:2 picture? anything wrong?).")
     say(">>> 3. Plug the USB cable in again, still on Movie (after a restart too; choose Mass Storage if the camera asks).")
     say(">>> Do NOT switch the camera off: that may remove the patch.")
-    say("(A camera that restarts by itself leaves USB and comes back too: this then goes on before you have unplugged anything, and the dump says so.)")
+    say(AWAY)
     say("Waiting for the unplug and the replug (Ctrl+C to stop; that changes nothing on the camera) ...")
     if not wait_for_replug():
         say("The camera did not come back as a USB drive, so it is not known whether the steps are still in place. Run dump_info to see.")
@@ -586,6 +647,8 @@ def main():
         if not a.replug:
             say()
             one_session_selftest(oplan)
+        if movie:
+            replug_selftest()
         say()
         say("Self-test only: nothing was sent to any device." if a.selftest else "Dry run only: nothing was sent to any device.")
         return

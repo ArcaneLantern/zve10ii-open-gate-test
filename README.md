@@ -1,8 +1,9 @@
 # Sony ZV-E10 II (ZV-E10M2) open gate test kit — firmware 1.02
 
 **A test kit that works on some ZV-E10 IIs and not on others.** Two testers report open gate recordings with it. On eight other cameras the
-camera restarted by itself and was back to normal afterwards. Why is not known yet: read "What testers found" below before you start. This is kit 0.5;
-every launcher shows the kit version when it starts.
+camera restarted by itself and was back to normal afterwards. Why is not known yet: read "What testers found" below before you start. This is kit 0.6;
+every launcher shows the kit version when it starts. Kit 0.6 has kit 0.5's steps, unchanged. New: the closing session of the tests waits until you
+have really unplugged the cable.
 
 What it aims for: a true **3840 x 2560 (3:2) recording of the whole APS-C sensor** in XAVC HS 4K and XAVC S 4K at 24p (23.98p), or 25p
 on a PAL camera, with the rear screen showing the picture at 3:2. A second state records **5760 x 3840** (300 Mbps, no B frames).
@@ -163,7 +164,10 @@ boot returns to stock. It cannot be mixed with `open_gate_apply`. If you used it
 Two diagnostics show which step a camera does not take (neither is a state to shoot with): `test1_sensor_window` (raw buffer + sensor window
 only: expected a steady picture and 3840 x 2160 clips holding the 3:2 window squeezed) and `test2_output_size` (plus the output size, without
 the encoder: a recording that **stops by itself after about a second** is the expected and correct result). Both start like an apply and end
-with a read-only session in Movie. On every camera that restarted and ran `test1`, the sensor window alone was enough (issues 4, 7, 9 and 17).
+with a read-only session in Movie. For that session, unplug the cable and leave it out while you look at the screen and record; then plug it in
+again. The script counts only a cable that has been out for 8 seconds, because a camera can also leave USB by itself for a moment when a session
+ends. Kits before 0.6 could take that for your unplug and read the camera before you had recorded.
+On every camera that restarted and ran `test1`, the sensor window alone was enough (issues 4, 7, 9 and 17).
 
 The screen step is sent only if the check reads **rear panel type 3** (3:2). If it reads anything else the run stops before writing
 anything and tells you to use `open_gate_apply_no_screen`; please report the panel line.
@@ -232,7 +236,7 @@ the way that tester did:
   buffer alone does not. On the camera of issue 7 a window of the stock height held at another place, and one with 40 more rows did not;
 - whether any PAL camera records;
 - which 4K drive mode the two cameras that record use at 24p (santiagoospy asked this in issue 7). The one of issue 17, which restarts, uses `0x8c0`, one of the five the kit
-  changes. **If yours records, this is the most useful thing you can send:** one `dump_info` of kit 0.5, taken on Movie at 24p. It only
+  changes. **If yours records, this is the most useful thing you can send:** one `dump_info` of kit 0.5 or later, taken on Movie at 24p. It only
   reads, and its last lines name the drive mode and the scaler-unit count;
 - how the new form of the 5.7K step and the clearing step (kit 0.4) do on a camera.
 

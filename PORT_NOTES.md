@@ -1,4 +1,4 @@
-# ZV-E10 II 1.02 port notes (kit 0.5)
+# ZV-E10 II 1.02 port notes (kit 0.6)
 
 Build `zve10m2_102`: ZV-E10M2 firmware 1.02 (`BODYDATA.DAT`, SHA-256 32002491f873f6e4…), decrypted with the same reader as the A6700
 2.00; `version.txt` 33002_03.2025101101. What ran on testers' cameras is under "On real cameras"; everything else was checked offline only.
@@ -51,6 +51,18 @@ from the public `helper/readcheck.c` in this repository (d1d58b76, the A7C II / 
   guards, the steps refusing each other, other kits' libraries writing nothing here); the read helper, 48 cases (incl. 12 other kits'
   checks refusing this camera and four other bodies' images refused by this one).
 
+## The closing session waits for a real unplug (kit 0.6, 25 December 2026)
+
+When a service session ends, the camera leaves USB by itself and comes back as a drive. The kernel logs in testers' dumps show how long that
+takes on three other bodies: 0.8 to 3.1 seconds on the A1, A1 II and A9 III (66 session ends). No dump of a ZV-E10 II holds that log yet. Kits up
+to 0.5 took any moment without the camera for the unplug, so the closing session of `test1` and `test2` could read the camera before the tester
+had looked at the screen or recorded. `wait_for_replug` in `zve10m2_apply.py` now wants a cable that was out for 8 seconds in a row (`GONE`), as
+in the A1 and A1 II kits. A camera that restarts by itself can be away for longer than that: the session then goes on before anybody has
+unplugged the cable, and the dump says that the camera restarted.
+
+Every self-test and dry run with a closing session plays the wait against a made-up USB bus (`replug_selftest`): a gap of 3 seconds does not
+count, a longer one does. No step, design or helper library changed. Not run on a camera.
+
 ## On real cameras (testers' reports up to 24 December 2026)
 
 Two cameras record (issues 6 and 14: kit 0.2, NTSC, 24p, 4K and 5.7K). Eight restart by themselves (issues 2, 3 (three cameras), 4, 7, 9 and
@@ -102,7 +114,7 @@ Two cameras record (issues 6 and 14: kit 0.2, NTSC, 24p, 4K and 5.7K). Eight res
   holds. Against it: the same firmware records on other cameras.
 
 What would help most: which drive mode is live on the cameras that record (santiagoospy's question in issue 7), and their unit count. One
-`dump_info` of kit 0.5, taken on Movie at 24p, prints both.
+`dump_info` of kit 0.5 or later, taken on Movie at 24p, prints both.
 
 Also unknown: PAL; `og57cp_zve10m2_v2` and UC16 on a camera. In-camera playback is not set up (4K clips play and 5.7K clips freeze the camera,
 issue 14).

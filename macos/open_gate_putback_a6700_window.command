@@ -7,9 +7,9 @@
 # never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 # ZV-E10 II (firmware 1.02): put back the state open_gate_apply_a6700_window applied (W6 for L6).
 # Works on some ZV-E10 IIs only (README, What testers found). WRITES into the camera's memory (not firmware, not settings). A cold boot (USB unplugged, battery out for 10 seconds) returns it to stock; so does a restart of the camera. The power switch alone can leave a mixed state (issue 6): keep the camera switched on.
-VERSION="0.5"
+VERSION="0.6"
 printf '\033]0;%s\007' "ZV-E10 II open gate putback a6700 window - kit $VERSION"
-echo "==== ZV-E10 II open gate putback a6700 window, kit $VERSION: zve10m2_apply.py putback --a6700-window (4068577835d8); S17 45c76d58 L20 fe8a6b70 L17 3b662320 W6 7d02e3ac L14 ddc7e1f9 ===="
+echo "==== ZV-E10 II open gate putback a6700 window, kit $VERSION: zve10m2_apply.py putback --a6700-window (31881607e727); S17 45c76d58 L20 fe8a6b70 L17 3b662320 W6 7d02e3ac L14 ddc7e1f9 ===="
 echo "ZV-E10 II open gate test kit $VERSION (build c7a52395f42e8df4b6828048bb517565) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern"
 echo "GPL-3.0-only with additional terms (see NOTICE). No warranty: patching a camera is at your own risk."
 cd "$(dirname "$0")" || exit 1

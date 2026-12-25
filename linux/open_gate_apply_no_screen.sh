@@ -7,9 +7,9 @@
 # never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
 # ZV-E10 II (firmware 1.02): the open gate without the screen step: L13, L5, L16, L19 (use this if the check says the rear panel is not type 3).
 # Works on some ZV-E10 IIs only (README, What testers found). WRITES into the camera's memory (not firmware, not settings). A cold boot (USB unplugged, battery out for 10 seconds) returns it to stock; so does a restart of the camera. The power switch alone can leave a mixed state (issue 6): keep the camera switched on.
-VERSION="0.5"
+VERSION="0.6"
 printf '\033]0;%s\007' "ZV-E10 II open gate apply no screen - kit $VERSION"
-echo "==== ZV-E10 II open gate apply no screen, kit $VERSION: zve10m2_apply.py apply --no-screen (4068577835d8); check f4bfd5a2 L13 fe15ab1e L5 655a1377 L16 95422e7c L19 4fc317ba ===="
+echo "==== ZV-E10 II open gate apply no screen, kit $VERSION: zve10m2_apply.py apply --no-screen (31881607e727); check f4bfd5a2 L13 fe15ab1e L5 655a1377 L16 95422e7c L19 4fc317ba ===="
 echo "ZV-E10 II open gate test kit $VERSION (build c7a52395f42e8df4b6828048bb517565) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern"
 echo "GPL-3.0-only with additional terms (see NOTICE). No warranty: patching a camera is at your own risk."
 cd "$(dirname "$0")" || exit 1
