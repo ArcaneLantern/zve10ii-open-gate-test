@@ -20,3 +20,11 @@ Stock `cpapp-b.bin` uses static descriptor tables (`0x140e364` / `0x1410454`) in
 - Offline Unicorn ARM32 Thumb-2 emulation (`emu_ddxbase_zve10ii.py`): 27/27 test cases passed, with strict `XN=0` code boundary (`< 0xbc4000`) and `UC_PROT_READ`-only mapping on `.rodata >= 0xbc4000`.
 - Build & `.so` emulation (`build_ddxbase_zve10ii.py`): 33 checks passed (108/108 guard/site refusals, 8/8 readback rollbacks, 27/27 Thumb-2 cases).
 - Physical hardware testing: **OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE**.
+
+## Paired `ddxcopy_zve10m2_v1` Shifter Routine
+
+`ddxbase` apply (`D16`, `E16`, `Y16`, `Z16`) and putback (`Z17`, `Y17`, `E17`, `D17`) also install/remove the paired Thumb-2 `ddxcopy` shifter cave (`0xbc3900..0xbc3a74`, 93 words) and atomic hook (`0x31a73c`: `bl 0x74f096` -> `bl 0xbc3900`, 5 unique 16B guards across `expected_words_ddxcopy_zve10m2_cave.h` and `expected_words_ddxcopy_zve10m2_main.h`).
+- `Y16` (`libJit_zve10m2_ddxcopy16.so`, `LEVEL=3416`): writes the 93-word cave.
+- `Z16` (`libJit_zve10m2_ddxcopyc16.so`, `LEVEL=3516`): commits `0x31a73c`.
+- `Z17` (`libJit_zve10m2_ddxcopyc17.so`, `LEVEL=3517`): restores `0x31a73c` FIRST.
+- `Y17` (`libJit_zve10m2_ddxcopy17.so`, `LEVEL=3417`): zeros the cave.
