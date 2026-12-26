@@ -174,8 +174,8 @@ LEVELS["UC16"] = 2616
 
 
 def step_level(k):
-    """The helper level of a step's library: the digits after its letters (K16: 16, UC16: 16)."""
-    return k.lstrip("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+    """The helper level of a step's library: the digits after its letters (K16: 16, UC16: 16, c36: 36)."""
+    return k.lstrip("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz")
 
 
 WHICH = "check"
