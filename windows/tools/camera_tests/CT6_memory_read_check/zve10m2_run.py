@@ -138,6 +138,15 @@ WRITE_STEPS = {
             "commit ddxbase_zve10m2_v1 live hook in cpapp-b.bin RAM at 0x8649c4 (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "E17": ("libJit_zve10m2_ddxc17.so", "238ce9b96f02d4686b537e1fb42b4cf1567e17bdb1687f8124043342136baea1",
             "put back ddxbase_zve10m2_v1 live hook in cpapp-b.bin RAM at 0x8649c4 (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    # Open-gate ddxcopy shifter routine (ddxcopy_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE): levels 16/17.
+    "Y16": ("libJit_zve10m2_ddxcopy16.so", "0fce6b6a39eb9c0d38d74682ec3ac692a501431a0303def0f9efe73e668d0b6f",
+            "write the ddxcopy_zve10m2_v1 Thumb-2 shifter cave into cpapp-b.bin RAM at 0xbc3900..0xbc3a74 (< 0xbc4000; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "Y17": ("libJit_zve10m2_ddxcopy17.so", "53698c3810fbaefea4cdab670222fd1d12ddf3f9efc40dd8f9b89ec65d35d6e9",
+            "zero the ddxcopy_zve10m2_v1 Thumb-2 shifter cave in cpapp-b.bin RAM (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "Z16": ("libJit_zve10m2_ddxcopyc16.so", "ebb3d2d567434e5506a953494b9e5e9e2b99a9fd85bb8300441c4687390b80c7",
+            "commit ddxcopy_zve10m2_v1 live hook in cpapp-b.bin RAM at 0x31a73c (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "Z17": ("libJit_zve10m2_ddxcopyc17.so", "7f07b1480803b03e31b1b26ba37e254ad31f01d7bfe6b0026ea5448a596effb3",
+            "put back ddxcopy_zve10m2_v1 live hook in cpapp-b.bin RAM at 0x31a73c (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     # Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE): levels 19/20.
     "X19": ("libJit_zve10m2_xml19.so", "db4cff3a380a0ead9b8bf5afa9e824d7619022dfc8bd81c26166376ed33f991d",
             "apply xml3x2_zve10m2_v1 (84B NrtMetaWrapper::Init cave at 0x67128 + Long-GOP AVC level 0x1fd250 in libmpr.so)"),
@@ -150,13 +159,6 @@ WRITE_STEPS = {
             "apply cardspeed400_zve10m2_v1 (allow V30/V60 <= 400 Mbps in libmpr.so; 500M-600M remain blocked)"),
     "c38": ("libJit_zve10m2_cs400_38.so", "4a299895fdae66f5631cec7f42bb77a17f8283552e77e342f3132a5b9f05527d",
             "put back cardspeed400_zve10m2_v1"),
-    # Third-party battery % display + caution #0x41b bypass (battpct_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE): levels 36/37/38.
-    "j36": ("libJit_zve10m2_batt_36.so", "d09e503d3ff30c429f0a0f67079468bed8a8ae0ffeb1e9f0d428b518621f0577",
-            "check battpct_zve10m2_v1 (read-only: 12 percentage sites + 4 accepted-caution #0x41b reads in appFw.so)"),
-    "j37": ("libJit_zve10m2_batt_37.so", "4e2215bc38cca7754ba24ebd5b7b4871556af4bf8a806cb0da6ac5f117dff680",
-            "apply battpct_zve10m2_v1 (third-party battery percentage display + caution #0x41b bypass in appFw.so)"),
-    "j38": ("libJit_zve10m2_batt_38.so", "29fa86c631bf60b90dfab3300981b0d065e066eac76ca42598b96e67c7bd078d",
-            "put back battpct_zve10m2_v1"),
 }
 # 2026-12-23, THE SAVED 5.7K SETTING. Until kit 0.4 the step K16 set byte 0x15ff090 to 3 (how many scaler units the camera uses). The camera saves that byte at a
 # switch-off (item 0x30072) and loads it at every start, so it outlived a battery pull, and with 3 the rule that reads it (0x483950) ends in its FATAL for modes
@@ -166,7 +168,7 @@ WRITE_STEPS["UC16"] = ("libJit_zve10m2_UC16.so", "6c8ed0a93478e1b22c98b6a76edd4d
                        "the saved scaler unit-count setting back to the camera's own 0, if a kit before 0.4 left it at 3 (units0_zve10m2_v1)")
 WITHDRAWN = {"P16": "it turned the camera's restart into a freeze (issues 3 and 14), and the camera saves the flag it sets (issue 7)"}      # never sent again: main()
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "D": 3200, "E": 3300, "X": 3100, "c": 3800, "j": 3500}[k[0]] + int(k[1:])
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "D": 3200, "E": 3300, "Y": 3400, "Z": 3500, "X": 3100, "c": 3800}[k[0]] + int(k[1:])
                for k in WRITE_STEPS if k != "UC16"})
 LEVELS["UC16"] = 2616
 

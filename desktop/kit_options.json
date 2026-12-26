@@ -209,14 +209,14 @@
    "args": [
     "ddxbase"
    ],
-   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. ddxbase_zve10m2_v1: dynamic open-gate DDX BASE (0x8000) lookup fix in cpapp-b.bin RAM (D16 cave 0xbc3f40..0xbc3fe4 < 0xbc4000 + E16 commit 0x8649c4)."
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. ddxbase_zve10m2_v1 + ddxcopy_zve10m2_v1: dynamic open-gate DDX BASE (0x8000) lookup fix (D16 cave 0xbc3f40..0xbc3fe4 + E16 commit 0x8649c4) and ddxcopy shifter routine (Y16 cave 0xbc3900..0xbc3a74 + Z16 commit 0x31a73c) in cpapp-b.bin RAM."
   },
   {
    "name": "Ddxbase putback",
    "args": [
     "ddxbase-putback"
    ],
-   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Put back ddxbase_zve10m2_v1 (E17 unhook 0x8649c4, then D17 zero cave)."
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Put back ddxcopy_zve10m2_v1 and ddxbase_zve10m2_v1 (Z17 unhook 0x31a73c, Y17 zero ddxcopy cave, E17 unhook 0x8649c4, D17 zero ddxbase cave)."
   },
   {
    "name": "XML 3:2 apply",
@@ -245,20 +245,6 @@
     "cardspeed400-putback"
    ],
    "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): put back cardspeed400_zve10m2_v1 (c38)."
-  },
-  {
-   "name": "Battery percentage apply",
-   "args": [
-    "battpct"
-   ],
-   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): unlock third-party battery percentage display and bypass caution #0x41b in appFw.so (j36 check, j37 apply)."
-  },
-  {
-   "name": "Battery percentage putback",
-   "args": [
-    "battpct-putback"
-   ],
-   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL HARDWARE): put back battpct_zve10m2_v1 (j38)."
   }
  ]
 }

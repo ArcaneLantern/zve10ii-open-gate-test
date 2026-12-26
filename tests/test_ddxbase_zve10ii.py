@@ -35,7 +35,7 @@ def _find_cpapp():
 
 class DdxbaseZve10iiTests(unittest.TestCase):
     def test_libraries_present_pinned_and_unique(self):
-        for step in ("D16", "D17", "E16", "E17"):
+        for step in ("D16", "D17", "E16", "E17", "Y16", "Y17", "Z16", "Z17"):
             name, sha, _ = zve10m2_run.WRITE_STEPS[step]
             lib = zve10m2_run.S3 / name
             self.assertTrue(lib.is_file(), f"missing {lib}")
@@ -48,10 +48,10 @@ class DdxbaseZve10iiTests(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
 
     def test_forms_launchers_and_kit_options(self):
-        self.assertEqual(zve10m2_apply.STEPS["ddxbase"], ("D16", "E16"))
-        self.assertEqual(zve10m2_apply.STEPS["ddxbase-putback"], ("E17", "D17"))
-        self.assertEqual(zve10m2_apply.one_session_plan(("D16", "E16"), True), ("check", "D16", "E16"))
-        self.assertEqual(zve10m2_apply.one_session_plan(("E17", "D17"), False), ("E17", "D17"))
+        self.assertEqual(zve10m2_apply.STEPS["ddxbase"], ("D16", "E16", "Y16", "Z16"))
+        self.assertEqual(zve10m2_apply.STEPS["ddxbase-putback"], ("Z17", "Y17", "E17", "D17"))
+        self.assertEqual(zve10m2_apply.one_session_plan(("D16", "E16", "Y16", "Z16"), True), ("check", "D16", "E16", "Y16", "Z16"))
+        self.assertEqual(zve10m2_apply.one_session_plan(("Z17", "Y17", "E17", "D17"), False), ("Z17", "Y17", "E17", "D17"))
         for name in ("ddxbase_apply", "ddxbase_putback"):
             lin = ROOT / "linux" / f"{name}.sh"
             mac = ROOT / "macos" / f"{name}.command"
@@ -74,6 +74,8 @@ class DdxbaseZve10iiTests(unittest.TestCase):
             "emu_ddxbase_zve10ii.py",
             "expected_words_ddxbase_zve10m2_cave.h",
             "expected_words_ddxbase_zve10m2_main.h",
+            "expected_words_ddxcopy_zve10m2_cave.h",
+            "expected_words_ddxcopy_zve10m2_main.h",
             "ddxbase_zve10m2_v1.json",
             "emulation_result_ddxbase_zve10ii.txt",
             "README.md",
@@ -87,6 +89,12 @@ class DdxbaseZve10iiTests(unittest.TestCase):
         self.assertEqual(min(addrs), 0xBC3F40)
         self.assertEqual(max(addrs), 0xBC3FE0)
         self.assertLess(max(addrs) + 4, 0xBC4000)
+        copy_cave_h = (DDX_DIR / "expected_words_ddxcopy_zve10m2_cave.h").read_text(encoding="utf8")
+        caddrs = [int(x, 16) for x in re.findall(r"\{\s*(0x[0-9a-fA-F]+),\s*\{", copy_cave_h)]
+        self.assertEqual(len(caddrs), 93)
+        self.assertEqual(min(caddrs), 0xBC3900)
+        self.assertEqual(max(caddrs), 0xBC3A70)
+        self.assertLess(max(caddrs) + 4, 0xBC3F30)
 
     def test_apply_selftest_and_dry_run(self):
         for form in ("ddxbase", "ddxbase-putback"):
@@ -125,6 +133,131 @@ class DdxbaseZve10iiTests(unittest.TestCase):
         self.assertEqual(len(elf_lines), 6)
         t2_res, _ = emu_ddxbase_zve10ii.run_all_tests(cp)
         self.assertEqual(len(t2_res), 27)
+
+    def test_ddxcopy_elf_and_thumb2_unicorn(self):
+        cp_path = _find_cpapp()
+        if cp_path is None:
+            self.skipTest("ZVE10M2_CPAPP_B not set")
+        import struct
+        from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_PROT_READ, UC_PROT_EXEC, UC_PROT_WRITE
+        from unicorn import arm_const as A32
+        sys.path.insert(0, str(DDX_DIR))
+        import build_ddxbase_zve10ii  # noqa: E402
+
+        def parse_hdr(path):
+            txt = path.read_text(encoding="utf8")
+            words = [(int(a, 16), bytes(int(x, 16) for x in s.split(",")), bytes(int(x, 16) for x in n.split(",")), "w")
+                     for a, s, n in re.findall(r"\{\s*(0x[0-9a-fA-F]+),\s*\{([^}]+)\},\s*\{([^}]+)\}", txt)]
+            guards = [(int(a, 16), int(ln), bytes(int(x, 16) for x in bs.split(",")))
+                      for a, ln, bs in re.findall(r"\{\s*(0x[0-9a-fA-F]+),\s*(\d+),\s*\{([^}]+)\}", txt)]
+            return words, guards
+
+        c_words, c_guards = parse_hdr(DDX_DIR / "expected_words_ddxcopy_zve10m2_cave.h")
+        m_words, m_guards = parse_hdr(DDX_DIR / "expected_words_ddxcopy_zve10m2_main.h")
+        self.assertEqual(len(c_words), 93)
+        self.assertEqual(len(m_words), 1)
+        self.assertEqual(len({g[0] for g in c_guards + m_guards}), 5)
+
+        cp = cp_path.read_bytes()
+        base = 0x108000
+        ram = bytearray(cp)
+        y16 = zve10m2_run.S3 / zve10m2_run.PINS["Y16"][0]
+        y17 = zve10m2_run.S3 / zve10m2_run.PINS["Y17"][0]
+        z16 = zve10m2_run.S3 / zve10m2_run.PINS["Z16"][0]
+        z17 = zve10m2_run.S3 / zve10m2_run.PINS["Z17"][0]
+
+        out, st = build_ddxbase_zve10ii.run_write_elf(y16, ram)
+        self.assertIn("DONE: every site holds the target bytes (apply)", out)
+        self.assertEqual(len(st["writes"]), 93)
+        out, st = build_ddxbase_zve10ii.run_write_elf(z16, ram)
+        self.assertIn("DONE: every site holds the target bytes (apply)", out)
+        self.assertEqual(len(st["writes"]), 1)
+        for lib in (y16, z16):
+            o2, s2 = build_ddxbase_zve10ii.run_write_elf(lib, ram)
+            self.assertIn("NOTHING TO DO", o2)
+            self.assertEqual(len(s2["writes"]), 0)
+
+        def pack(pixels):
+            by = {}
+            for x, y in pixels:
+                by[(y, x >> 2)] = by.get((y, x >> 2), 0) | (1 << (x & 3))
+            words = [((y & 0x3FFF) << 16) | ((gx & 0xFFF) << 4) | m for (y, gx), m in sorted(by.items())]
+            words.append(0x3FFEFFE0)
+            return struct.pack(f"<{len(words)}I", *words)
+
+        def unpack(buf):
+            pts = []
+            for o in range(0, len(buf), 4):
+                w = struct.unpack_from("<I", buf, o)[0]
+                if w == 0 or w == 0x3FFEFFE0:
+                    break
+                y, x4 = (w >> 16) & 0x3FFF, (w >> 4) & 0xFFF
+                for b in range(4):
+                    if w & (1 << b):
+                        pts.append(((x4 << 2) + b, y))
+            return pts
+
+        def run_shifter(img, entry_pc, shift_flag, pixels, gated=True):
+            mu = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
+            mu.mem_map(0x100000, 0xBC4000 - 0x100000, UC_PROT_READ | UC_PROT_EXEC)
+            mu.mem_map(0xBC4000, ((base + len(img) + 0xFFF) & ~0xFFF) - 0xBC4000, UC_PROT_READ)
+            mu.mem_write(base, bytes(img[:0xBC4000 - base]))
+            mu.mem_write(0xBC4000, bytes(img[0xBC4000 - base:]))
+            scratch, stack, stop, sram = 0x2000000, 0x2100000, 0x2200000, 0x3000000
+            mu.mem_map(scratch, 0x10000, UC_PROT_READ | UC_PROT_WRITE)
+            mu.mem_map(stack - 0x10000, 0x20000, UC_PROT_READ | UC_PROT_WRITE)
+            mu.mem_map(stop, 0x1000, UC_PROT_READ | UC_PROT_EXEC)
+            mu.mem_map(sram, 0x100000, UC_PROT_READ | UC_PROT_WRITE)
+            sp_cur = stack - 0x50
+            entry_p, out_cnt_p, in_buf, desc_p = scratch + 0x100, scratch + 0x140, scratch + 0x200, scratch + 0x300
+            mu.mem_write(in_buf, pack(pixels))
+            mu.mem_write(entry_p, struct.pack("<II", 0, 0xF3510000))
+            mu.mem_write(desc_p, bytes(0x20))
+            mu.mem_write(desc_p + 0x14, struct.pack("<I", shift_flag))
+            sram_base = (sram - 0xFF000000) & 0xFFFFFFFF
+            mu.mem_write(sp_cur, struct.pack("<IIIIIII", (10 << 16) | 200, 0, 33, sram_base, 0, 0, desc_p))
+            mu.mem_write(sp_cur + 0x14, struct.pack("<I", stack if gated else stack + 0x10))
+            mu.reg_write(A32.UC_ARM_REG_SP, sp_cur)
+            mu.reg_write(A32.UC_ARM_REG_LR, stop | 1)
+            mu.reg_write(A32.UC_ARM_REG_R0, entry_p)
+            mu.reg_write(A32.UC_ARM_REG_R1, out_cnt_p)
+            mu.reg_write(A32.UC_ARM_REG_R2, in_buf)
+            mu.reg_write(A32.UC_ARM_REG_R3, sp_cur)
+            mu.emu_start(entry_pc | 1, stop, count=40000)
+            nb = mu.reg_read(A32.UC_ARM_REG_R0)
+            return unpack(bytes(mu.mem_read(sram + 0xB0000, nb)))
+
+        inp = [(134, 10), (135, 10), (136, 10), (140, 12)]
+        self.assertEqual(run_shifter(cp, 0x74F096, 2, inp), inp)
+        self.assertEqual(run_shifter(ram, 0xBC3900, 0, inp), inp)
+        self.assertEqual(run_shifter(ram, 0xBC3900, 2, inp), [(132, 10), (133, 10), (134, 10), (138, 12)])
+        self.assertEqual(run_shifter(ram, 0xBC3900, 2, inp, gated=False), inp)
+
+        # Putback Z17 -> Y17 restores bit-exact stock
+        out, st = build_ddxbase_zve10ii.run_write_elf(z17, ram)
+        self.assertIn("DONE: every site holds the target bytes (put back)", out)
+        self.assertEqual(len(st["writes"]), 1)
+        out, st = build_ddxbase_zve10ii.run_write_elf(y17, ram)
+        self.assertIn("DONE: every site holds the target bytes (put back)", out)
+        self.assertEqual(len(st["writes"]), 93)
+        self.assertEqual(bytes(ram), cp)
+
+        for ga, ln, _ in c_guards:
+            bad = bytearray(cp)
+            bad[ga - base] ^= 1
+            o, s = build_ddxbase_zve10ii.run_write_elf(y16, bad)
+            self.assertEqual(len(s["writes"]), 0)
+            self.assertIn("nothing is written", o)
+        for ga, ln, _ in m_guards:
+            bad = bytearray(cp)
+            bad[ga - base] ^= 1
+            o, s = build_ddxbase_zve10ii.run_write_elf(z16, bad)
+            self.assertEqual(len(s["writes"]), 0)
+            self.assertIn("nothing is written", o)
+        bad = bytearray(cp)
+        o, _ = build_ddxbase_zve10ii.run_write_elf(y16, bad, fail_readback_after=10)
+        self.assertEqual(bytes(bad), cp)
+        self.assertIn("NOT DONE", o)
 
 
 if __name__ == "__main__":
