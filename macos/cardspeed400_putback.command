@@ -3,7 +3,7 @@
 # OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.
 VERSION="0.2"
 printf '\033]0;%s\007' "ZV-E10 II cardspeed400 putback - kit $VERSION"
-echo "==== ZV-E10 II cardspeed400 putback, kit $VERSION: zve10m2_apply.py cardspeed400-putback; c38 c3305a15 ===="
+echo "==== ZV-E10 II cardspeed400 putback, kit $VERSION: zve10m2_apply.py cardspeed400-putback; c38 fcdbc18a ===="
 cd "$(dirname "$0")" || exit 1
 "$PWD/run.sh" apply cardspeed400-putback "$@"
 rc=$?

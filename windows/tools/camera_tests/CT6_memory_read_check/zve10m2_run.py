@@ -153,11 +153,11 @@ WRITE_STEPS = {
     "X20": ("libJit_zve10m2_xml20.so", "4895d26917e0375dd8e90b1038c5ed035a0b87b62db70ef7e3222de2bf5abc07",
             "put back xml3x2_zve10m2_v1"),
     # Tiered safe V30/V60 card-speed cap <= 400 Mbps (cardspeed400_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE): levels 36/37/38.
-    "c36": ("libJit_zve10m2_cs400_36.so", "edcd72b58a37787f312fc230b7428aba31071c43f829ccd79e69d649a814d0c4",
+    "c36": ("libJit_zve10m2_cs400_36.so", "7126727360719f84c06a2076487d4f6fbe63da61a57540f2112d443907c0241b",
             "check cardspeed400_zve10m2_v1 (read-only: RateCheck::GetMediaTransferRateInh + Normal_AVC_Intra_{4K,FHD})"),
-    "c37": ("libJit_zve10m2_cs400_37.so", "40ce45da2cbb786a8344f9965e2d65977c2152b0b4d871d485aebccc373e8407",
+    "c37": ("libJit_zve10m2_cs400_37.so", "159c5bb6e22428885d4c0917b6720f66c11bac674df5ac47d29216c632b34b0d",
             "apply cardspeed400_zve10m2_v1 (allow V30/V60 <= 400 Mbps in libmpr.so; 500M-600M remain blocked)"),
-    "c38": ("libJit_zve10m2_cs400_38.so", "4a299895fdae66f5631cec7f42bb77a17f8283552e77e342f3132a5b9f05527d",
+    "c38": ("libJit_zve10m2_cs400_38.so", "fcdbc18a856d928afc441442d988c0ebb2249ad5f4b59872b0b82be41f6ac46d",
             "put back cardspeed400_zve10m2_v1"),
 }
 # 2026-12-23, THE SAVED 5.7K SETTING. Until kit 0.4 the step K16 set byte 0x15ff090 to 3 (how many scaler units the camera uses). The camera saves that byte at a

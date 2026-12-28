@@ -3,7 +3,7 @@
 # OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. WRITES into the camera's memory (not firmware, not settings). A cold boot (battery out for 10 seconds) returns it to stock.
 VERSION="0.2"
 printf '\033]0;%s\007' "ZV-E10 II cardspeed400 apply - kit $VERSION"
-echo "==== ZV-E10 II cardspeed400 apply, kit $VERSION: zve10m2_apply.py cardspeed400; c36 dbac9360 c37 b00f28be ===="
+echo "==== ZV-E10 II cardspeed400 apply, kit $VERSION: zve10m2_apply.py cardspeed400; c36 71267273 c37 159c5bb6 ===="
 cd "$(dirname "$0")" || exit 1
 "$PWD/run.sh" apply cardspeed400 "$@"
 rc=$?

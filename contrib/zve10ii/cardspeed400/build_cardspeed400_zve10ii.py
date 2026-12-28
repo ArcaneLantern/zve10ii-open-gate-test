@@ -2,13 +2,14 @@
 """Build, generate, compile, and emulate cardspeed400_zve10m2_v1 for Sony ZV-E10 II (1.02).
 
 Tiered safe V30/V60 card-speed cap in libmpr.so (volatile RAM only):
-  - RateCheck::GetMediaTransferRateInh (0xedfd4, 604 B):
+  - Compare helper (0xedfb4, 32 B) + RateCheck::GetMediaTransferRateInh (0xedfd4, 604 B):
+      full 636 B guard range 0xedfb4..0xee230 (includes MARK1 0xee114 and MARK2 0xee1b4)
       0xee194: 00328052 (mov w0, #0x190) -> 000f8052 (mov w0, #0x78)   [400 -> 120 Mbps threshold]
       0xee1a4: e1179f1a (cset w1, eq)    -> 21008052 (mov w1, #1)      [accept UHS-I V30 as well as UHS-II]
-  - Data tables (PT_LOAD[1] DATA_DELTA=0x10000):
-      Normal_AVC_Intra_4K  (VA 0x2e20d0, foff 0x2d20d0): rateClass 4 -> 3 for dual=0 24p/25p/30p (vq 15, 16, 20)
-      Normal_AVC_Intra_FHD (VA 0x2e23b8, foff 0x2d23b8): rateClass 4 -> 3 for dual=0 all 5 rates (vq 51, 50, 47, 49, 48)
-      (500M/600M vq 17/19 in Normal_AVC_Intra_4K stay rateClass 4, blocked on V30/V60.)
+  - Data tables (PT_LOAD[1] DATA_DELTA=0x10000, full 240 B guarded incl. dual=1 rows):
+      Normal_AVC_Intra_4K  (VA 0x2e20d0, foff 0x2d20d0, 120 B): rateClass 4 -> 3 for dual=0 24p/25p/30p (vq 15, 16, 20)
+      Normal_AVC_Intra_FHD (VA 0x2e23b8, foff 0x2d23b8, 120 B): rateClass 4 -> 3 for dual=0 all 5 rates (vq 51, 50, 47, 49, 48)
+      (500M/600M vq 17/19 in Normal_AVC_Intra_4K and all dual=1 rows stay untouched.)
 
 Generates:
   contrib/zve10ii/cardspeed400/cardspeed400_zve10m2_v1.json
@@ -40,6 +41,13 @@ DATA_DELTA = 0x10000
 FUNC_VA = 0xEDFD4
 FUNC_SIZE = 604
 COMPARE_HELPER_VA = 0xEDFB4
+CODE_GUARD_RANGE = (COMPARE_HELPER_VA, FUNC_VA + FUNC_SIZE)  # 0xedfb4..0xee230 (636 B)
+MARK1_VA = 0xEE114
+MARK2_VA = 0xEE1B4
+DATA_GUARD_RANGES = [
+    (0x2E20D0, 120, "Normal_AVC_Intra_4K"),
+    (0x2E23B8, 120, "Normal_AVC_Intra_FHD"),
+]
 
 DEFAULT_LIBMPR = Path(os.environ.get("ZVE10M2_LIBMPR") or "libmpr.so")
 
@@ -59,30 +67,51 @@ DATA_SITES = [
     (0x2E2421, 0x2D2421, 0x04, 0x03, "Normal_AVC_Intra_FHD 25p  93M (vq=48, dual=0): rateClass 4 -> 3"),
 ]
 
-# Non-overlapping <=16B seg0 guards around compare helper and RateCheck::GetMediaTransferRateInh
+def _tile_guards(start: int, end: int, holes: list[tuple[int, int]], label: str) -> list[tuple[int, int, str]]:
+    """Split [start, end) minus sorted non-overlapping holes into <=16B contiguous guards."""
+    cur = start
+    out: list[tuple[int, int, str]] = []
+    for hva, hlen in sorted(holes):
+        if hva < cur or hva + hlen > end:
+            raise ValueError(f"{label}: hole {hva:#x}+{hlen} outside {start:#x}..{end:#x}")
+        while cur < hva:
+            step = min(16, hva - cur)
+            out.append((cur, step, label))
+            cur += step
+        cur = hva + hlen
+    while cur < end:
+        step = min(16, end - cur)
+        out.append((cur, step, label))
+        cur += step
+    return out
+
+
+# Non-overlapping <=16B seg0 guards covering ELF64 magic + full 636 B compare helper &
+# RateCheck::GetMediaTransferRateInh (0xedfb4..0xee230, incl. MARK1 0xee114 and MARK2 0xee1b4).
 SEG0_GUARDS = [
     (0x000000, 16, "ELF64 header magic"),
-    (0x0EDFB4, 16, "compare helper 0xedfb4"),
-    (0x0EDFD4, 16, "RateCheck::GetMediaTransferRateInh prologue"),
-    (0x0EE170, 16, "RateCheck class 2 threshold check pre-site"),
-    (0x0EE184, 16, "RateCheck class 2 failure / class 3 entry"),
-    (0x0EE198, 12, "between 0xee194 and 0xee1a4"),
-    (0x0EE1A8, 16, "post-0xee1a4 UHS test & class 3 store"),
-    (0x0EE1EC, 16, "RateCheck class 5/6 high-rate thresholds untouched"),
+    *[
+        (va, ln, f"{lbl} ({va:#x}..{va + ln:#x})")
+        for va, ln, lbl in _tile_guards(
+            CODE_GUARD_RANGE[0],
+            CODE_GUARD_RANGE[1],
+            [(va, len(bytes.fromhex(old_h))) for va, old_h, _, _ in CODE_SITES],
+            "compare helper + RateCheck::GetMediaTransferRateInh",
+        )
+    ],
 ]
 
-# Non-overlapping <=16B data guards covering Normal_AVC_Intra_4K (including untouched vq 17/19!) & FHD
+# Non-overlapping <=16B data guards covering full 240 B across Normal_AVC_Intra_4K (120 B)
+# and Normal_AVC_Intra_FHD (120 B), including all untouched vq 17/19 and dual=1 rows.
 DATA_GUARDS = [
-    (0x2E20D0, 0x2D20D0, 16, "Normal_AVC_Intra_4K row 0 (vq=17 dual=0 rateClass 4 untouched) + part row 1"),
-    (0x2E20E8, 0x2D20E8, 16, "Normal_AVC_Intra_4K row 2 (vq=19 dual=0 rateClass 4 untouched) + part row 3"),
-    (0x2E2100, 0x2D2100, 9,  "Normal_AVC_Intra_4K vq=15 prefix before rateClass byte"),
-    (0x2E2118, 0x2D2118, 9,  "Normal_AVC_Intra_4K vq=16 prefix before rateClass byte"),
-    (0x2E2130, 0x2D2130, 9,  "Normal_AVC_Intra_4K vq=20 prefix before rateClass byte"),
-    (0x2E23B8, 0x2D23B8, 9,  "Normal_AVC_Intra_FHD vq=51 prefix before rateClass byte"),
-    (0x2E23D0, 0x2D23D0, 9,  "Normal_AVC_Intra_FHD vq=50 prefix before rateClass byte"),
-    (0x2E23E8, 0x2D23E8, 9,  "Normal_AVC_Intra_FHD vq=47 prefix before rateClass byte"),
-    (0x2E2400, 0x2D2400, 9,  "Normal_AVC_Intra_FHD vq=49 prefix before rateClass byte"),
-    (0x2E2418, 0x2D2418, 9,  "Normal_AVC_Intra_FHD vq=48 prefix before rateClass byte"),
+    (va, va - DATA_DELTA, ln, f"{lbl} table ({va:#x}..{va + ln:#x})")
+    for r_va, r_len, r_name in DATA_GUARD_RANGES
+    for va, ln, lbl in _tile_guards(
+        r_va,
+        r_va + r_len,
+        [(sva, 1) for sva, *_ in DATA_SITES if r_va <= sva < r_va + r_len],
+        r_name,
+    )
 ]
 
 
@@ -91,19 +120,36 @@ def fmt_bytes16(b: bytes) -> str:
     return "{ " + ", ".join(f"0x{x:02x}" for x in padded) + " }"
 
 
+def _assert_full_coverage(start: int, end: int, spans: list[tuple[int, int]], label: str) -> None:
+    cur = start
+    for sva, slen in sorted(spans):
+        assert sva == cur, f"{label}: gap or overlap at {cur:#x} (next span {sva:#x}+{slen})"
+        cur += slen
+    assert cur == end, f"{label}: ended at {cur:#x}, expected {end:#x}"
+
+
 def verify_and_build_design(mpr_bytes: bytes) -> dict:
     assert hashlib.sha256(mpr_bytes).hexdigest() == LIBMPR_SHA256
-    # Verify non-overlap on seg0
+    # Verify non-overlap and full 636 B coverage on seg0
     for gva, glen, note in SEG0_GUARDS:
         assert 1 <= glen <= 16
         for sva, _, _, _ in CODE_SITES:
             assert not (gva < sva + 4 and sva < gva + glen), f"seg0 guard {gva:#x} ({note}) overlaps {sva:#x}"
-    # Verify non-overlap on data
+    seg0_fn_spans = [(va, ln) for va, ln, _ in SEG0_GUARDS if va >= CODE_GUARD_RANGE[0]]
+    seg0_fn_spans += [(sva, 4) for sva, _, _, _ in CODE_SITES]
+    _assert_full_coverage(CODE_GUARD_RANGE[0], CODE_GUARD_RANGE[1], seg0_fn_spans, "RateCheck 636B")
+    assert any(va <= MARK1_VA and MARK1_VA + 4 <= va + ln for va, ln, _ in SEG0_GUARDS), "MARK1 unguarded"
+    assert any(va <= MARK2_VA and MARK2_VA + 4 <= va + ln for va, ln, _ in SEG0_GUARDS), "MARK2 unguarded"
+    # Verify non-overlap and full 240 B coverage on data tables (incl. dual=1 rows)
     for gva, gfoff, glen, note in DATA_GUARDS:
         assert gva - gfoff == DATA_DELTA and 1 <= glen <= 16
         for sva, sfoff, *_ in DATA_SITES:
             assert sva - sfoff == DATA_DELTA
             assert not (gva < sva + 1 and sva < gva + glen), f"data guard {gva:#x} ({note}) overlaps {sva:#x}"
+    for r_va, r_len, r_name in DATA_GUARD_RANGES:
+        r_spans = [(va, ln) for va, _, ln, _ in DATA_GUARDS if r_va <= va < r_va + r_len]
+        r_spans += [(sva, 1) for sva, *_ in DATA_SITES if r_va <= sva < r_va + r_len]
+        _assert_full_coverage(r_va, r_va + r_len, r_spans, r_name)
 
     sites_out = []
     for va, old_h, new_h, label in CODE_SITES:
@@ -276,34 +322,33 @@ def emulate_ratecheck_on_libmpr(mpr_bytes: bytes, design: dict) -> list[dict]:
 
 
 def write_header(design: dict, mpr_bytes: bytes, out_h: Path) -> None:
-    s0_rows = []
-    for g in design["guards"]:
-        b = bytes.fromhex(g["stock"])
-        s0_rows.append(
-            f"    {{ {g['va']}, {g['len']}, 0, {fmt_bytes16(b)}, {fmt_bytes16(b'') } }}, /* {g['about']} */"
-        )
-    for s in design["sites"]:
-        old_b = bytes.fromhex(s["stock"])
-        new_b = bytes.fromhex(s["new"])
-        s0_rows.append(
-            f"    {{ {s['va']}, {s['len']}, 1, {fmt_bytes16(old_b)}, {fmt_bytes16(new_b)} }}, /* {s['label']} */"
-        )
+    s0_entries = [
+        (int(g["va"], 16), f"    {{ {g['va']}, {g['len']}, 0, {fmt_bytes16(bytes.fromhex(g['stock']))}, {fmt_bytes16(b'')} }}, /* {g['about']} */")
+        for g in design["guards"]
+    ] + [
+        (int(s["va"], 16), f"    {{ {s['va']}, {s['len']}, 1, {fmt_bytes16(bytes.fromhex(s['stock']))}, {fmt_bytes16(bytes.fromhex(s['new']))} }}, /* {s['label']} */")
+        for s in design["sites"]
+    ]
+    s0_rows = [row for _, row in sorted(s0_entries, key=lambda x: x[0])]
 
-    ds_rows = []
-    ds_foff = []
-    for dg in design["data_guards"]:
-        b = bytes.fromhex(dg["stock"])
-        ds_rows.append(
-            f"    {{ {dg['va']}, {dg['len']}, 0, {fmt_bytes16(b)}, {fmt_bytes16(b'')} }}, /* {dg['about']} */"
+    ds_entries = [
+        (
+            int(dg["va"], 16),
+            f"    {{ {dg['va']}, {dg['len']}, 0, {fmt_bytes16(bytes.fromhex(dg['stock']))}, {fmt_bytes16(b'')} }}, /* {dg['about']} */",
+            f"    {dg['file_off']}U,",
         )
-        ds_foff.append(f"    {dg['file_off']}U,")
-    for s in design["data_sites"]:
-        old_b = bytes.fromhex(s["stock"])
-        new_b = bytes.fromhex(s["new"])
-        ds_rows.append(
-            f"    {{ {s['va']}, {s['len']}, 1, {fmt_bytes16(old_b)}, {fmt_bytes16(new_b)} }}, /* {s['label']} */"
+        for dg in design["data_guards"]
+    ] + [
+        (
+            int(s["va"], 16),
+            f"    {{ {s['va']}, {s['len']}, 1, {fmt_bytes16(bytes.fromhex(s['stock']))}, {fmt_bytes16(bytes.fromhex(s['new']))} }}, /* {s['label']} */",
+            f"    {s['file_off']}U,",
         )
-        ds_foff.append(f"    {s['file_off']}U,")
+        for s in design["data_sites"]
+    ]
+    ds_entries.sort(key=lambda x: x[0])
+    ds_rows = [row for _, row, _ in ds_entries]
+    ds_foff = [fo for _, _, fo in ds_entries]
 
     lines = [
         f"/* Generated by build_cardspeed400_zve10ii.py from {DESIGN_NAME}.json (ZV-E10 II 1.02). Do not edit. */",
@@ -315,7 +360,7 @@ def write_header(design: dict, mpr_bytes: bytes, out_h: Path) -> None:
         "#define PB_N_PTR 0",
         "#define PB_N_TREE 0",
         "#define PB_BLOCK_BYTES 0",
-        "#define PB_MAX 32",
+        "#define PB_MAX 64",
         "static const struct pb_site pb_s0[PB_N_S0] = {",
         *s0_rows,
         "};",

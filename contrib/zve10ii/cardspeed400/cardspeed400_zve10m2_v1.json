@@ -115,49 +115,280 @@
    "file_off": "0xedfb4",
    "len": 16,
    "stock": "5f1c0072800000541f00016be0279f1a",
-   "about": "compare helper 0xedfb4"
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xedfb4..0xedfc4)"
+  },
+  {
+   "va": "0xedfc4",
+   "file_off": "0xedfc4",
+   "len": 16,
+   "stock": "c0035fd61f00016be0879f1ac0035fd6",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xedfc4..0xedfd4)"
   },
   {
    "va": "0xedfd4",
    "file_off": "0xedfd4",
    "len": 16,
    "stock": "ff030ad1001c005304040151fd7bbca9",
-   "about": "RateCheck::GetMediaTransferRateInh prologue"
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xedfd4..0xedfe4)"
   },
   {
-   "va": "0xee170",
-   "file_off": "0xee170",
+   "va": "0xedfe4",
+   "file_off": "0xedfe4",
    "len": 16,
-   "stock": "22008052000f80528fffff971f1c0072",
-   "about": "RateCheck class 2 threshold check pre-site"
+   "stock": "841c00539f640071fd030091f35301a9",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xedfe4..0xedff4)"
+  },
+  {
+   "va": "0xedff4",
+   "file_off": "0xedff4",
+   "len": 16,
+   "stock": "f55b02a9f71b00f97f0000b989010054",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xedff4..0xee004)"
+  },
+  {
+   "va": "0xee004",
+   "file_off": "0xee004",
+   "len": 16,
+   "stock": "008080525f00003974008052600000b9",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee004..0xee014)"
+  },
+  {
+   "va": "0xee014",
+   "file_off": "0xee014",
+   "len": 16,
+   "stock": "f55b42a9e003142af35341a9f71b40f9",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee014..0xee024)"
+  },
+  {
+   "va": "0xee024",
+   "file_off": "0xee024",
+   "len": 16,
+   "stock": "fd7bc4a8ff030a91c0035fd6f50301aa",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee024..0xee034)"
+  },
+  {
+   "va": "0xee034",
+   "file_off": "0xee034",
+   "len": 16,
+   "stock": "a1030991f30303aaf60302aa481cfe97",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee034..0xee044)"
+  },
+  {
+   "va": "0xee044",
+   "file_off": "0xee044",
+   "len": 16,
+   "stock": "f403002ac000003400808052df020039",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee044..0xee054)"
+  },
+  {
+   "va": "0xee054",
+   "file_off": "0xee054",
+   "len": 16,
+   "stock": "74018052600200b9eeffff17a03e40b9",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee054..0xee064)"
+  },
+  {
+   "va": "0xee064",
+   "file_off": "0xee064",
+   "len": 16,
+   "stock": "a3030191023b80d2e10315aa1f040071",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee064..0xee074)"
+  },
+  {
+   "va": "0xee074",
+   "file_off": "0xee074",
+   "len": 16,
+   "stock": "e00303aaa10300542d13fe97e815fe97",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee074..0xee084)"
+  },
+  {
+   "va": "0xee084",
+   "file_off": "0xee084",
+   "len": 16,
+   "stock": "f503002a40008052b7a3089101028052",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee084..0xee094)"
+  },
+  {
+   "va": "0xee094",
+   "file_off": "0xee094",
+   "len": 16,
+   "stock": "a0b3083980628452b53702b9b5060051",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee094..0xee0a4)"
+  },
+  {
+   "va": "0xee0a4",
+   "file_off": "0xee0a4",
+   "len": 16,
+   "stock": "a053047920008052bfb70839a0570479",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee0a4..0xee0b4)"
+  },
+  {
+   "va": "0xee0b4",
+   "file_off": "0xee0b4",
+   "len": 16,
+   "stock": "a09b42b9bfbb0839a03302b9e00317aa",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee0b4..0xee0c4)"
+  },
+  {
+   "va": "0xee0c4",
+   "file_off": "0xee0c4",
+   "len": 16,
+   "stock": "bfbf083910fdff97bf160071680a0054",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee0c4..0xee0d4)"
+  },
+  {
+   "va": "0xee0d4",
+   "file_off": "0xee0d4",
+   "len": 16,
+   "stock": "c00d00f000d019910048753861000010",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee0d4..0xee0e4)"
+  },
+  {
+   "va": "0xee0e4",
+   "file_off": "0xee0e4",
+   "len": 16,
+   "stock": "2088208b00001fd61113fe97881cfe97",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee0e4..0xee0f4)"
+  },
+  {
+   "va": "0xee0f4",
+   "file_off": "0xee0f4",
+   "len": 16,
+   "stock": "e4ffff17a19b42b902008052000a8052",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee0f4..0xee104)"
+  },
+  {
+   "va": "0xee104",
+   "file_off": "0xee104",
+   "len": 16,
+   "stock": "acffff971f1c00726100005400008152",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee104..0xee114)"
+  },
+  {
+   "va": "0xee114",
+   "file_off": "0xee114",
+   "len": 16,
+   "stock": "600200b920008052c002003920008052",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee114..0xee124)"
+  },
+  {
+   "va": "0xee124",
+   "file_off": "0xee124",
+   "len": 16,
+   "stock": "01038052bfb70839a0b3083980628452",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee124..0xee134)"
+  },
+  {
+   "va": "0xee134",
+   "file_off": "0xee134",
+   "len": 16,
+   "stock": "bfbb0839a0530479e0018052bfbf0839",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee134..0xee144)"
+  },
+  {
+   "va": "0xee144",
+   "file_off": "0xee144",
+   "len": 16,
+   "stock": "a0570479c0024039b43302b9a03702b9",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee144..0xee154)"
+  },
+  {
+   "va": "0xee154",
+   "file_off": "0xee154",
+   "len": 16,
+   "stock": "600240b9bf3f02b9a03b02b9e00317aa",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee154..0xee164)"
+  },
+  {
+   "va": "0xee164",
+   "file_off": "0xee164",
+   "len": 16,
+   "stock": "e9fcff97abffff17a19b42b922008052",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee164..0xee174)"
+  },
+  {
+   "va": "0xee174",
+   "file_off": "0xee174",
+   "len": 16,
+   "stock": "000f80528fffff971f1c0072c1fcff54",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee174..0xee184)"
   },
   {
    "va": "0xee184",
    "file_off": "0xee184",
    "len": 16,
    "stock": "00008252e3ffff17a19b42b922008052",
-   "about": "RateCheck class 2 failure / class 3 entry"
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee184..0xee194)"
   },
   {
    "va": "0xee198",
    "file_off": "0xee198",
    "len": 12,
    "stock": "87ffff97a13b45793f100071",
-   "about": "between 0xee194 and 0xee1a4"
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee198..0xee1a4)"
   },
   {
    "va": "0xee1a8",
    "file_off": "0xee1a8",
    "len": 16,
    "stock": "1f00016a6100005400008452600200b9",
-   "about": "post-0xee1a4 UHS test & class 3 store"
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee1a8..0xee1b8)"
   },
   {
-   "va": "0xee1ec",
-   "file_off": "0xee1ec",
+   "va": "0xee1b8",
+   "file_off": "0xee1b8",
    "len": 16,
-   "stock": "a19b42b922008052c0a880526fffff97",
-   "about": "RateCheck class 5/6 high-rate thresholds untouched"
+   "stock": "df020039d9ffff17a19b42b922008052",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee1b8..0xee1c8)"
+  },
+  {
+   "va": "0xee1c8",
+   "file_off": "0xee1c8",
+   "len": 16,
+   "stock": "004b80527affff97a13b45793f100071",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee1c8..0xee1d8)"
+  },
+  {
+   "va": "0xee1d8",
+   "file_off": "0xee1d8",
+   "len": 16,
+   "stock": "e1179f1a1f00016ac1feff5400008852",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee1d8..0xee1e8)"
+  },
+  {
+   "va": "0xee1e8",
+   "file_off": "0xee1e8",
+   "len": 16,
+   "stock": "f3ffff17a19b42b922008052c0a88052",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee1e8..0xee1f8)"
+  },
+  {
+   "va": "0xee1f8",
+   "file_off": "0xee1f8",
+   "len": 16,
+   "stock": "6fffff971f1c0072c1fdff5400009052",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee1f8..0xee208)"
+  },
+  {
+   "va": "0xee208",
+   "file_off": "0xee208",
+   "len": 16,
+   "stock": "ebffff172200805280518152a19b42b9",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee208..0xee218)"
+  },
+  {
+   "va": "0xee218",
+   "file_off": "0xee218",
+   "len": 16,
+   "stock": "f8ffff1700808052df02003974008052",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee218..0xee228)"
+  },
+  {
+   "va": "0xee228",
+   "file_off": "0xee228",
+   "len": 8,
+   "stock": "600200b9bdffff17",
+   "about": "compare helper + RateCheck::GetMediaTransferRateInh (0xee228..0xee230)"
   }
  ],
  "data_guards": [
@@ -166,70 +397,133 @@
    "file_off": "0x2d20d0",
    "len": 16,
    "stock": "11000000000000000004000011000000",
-   "about": "Normal_AVC_Intra_4K row 0 (vq=17 dual=0 rateClass 4 untouched) + part row 1"
+   "about": "Normal_AVC_Intra_4K table (0x2e20d0..0x2e20e0)"
   },
   {
-   "va": "0x2e20e8",
-   "file_off": "0x2d20e8",
+   "va": "0x2e20e0",
+   "file_off": "0x2d20e0",
    "len": 16,
-   "stock": "13000000000000000004000013000000",
-   "about": "Normal_AVC_Intra_4K row 2 (vq=19 dual=0 rateClass 4 untouched) + part row 3"
+   "stock": "00000000010500001300000000000000",
+   "about": "Normal_AVC_Intra_4K table (0x2e20e0..0x2e20f0)"
+  },
+  {
+   "va": "0x2e20f0",
+   "file_off": "0x2d20f0",
+   "len": 16,
+   "stock": "00040000130000000000000001050000",
+   "about": "Normal_AVC_Intra_4K table (0x2e20f0..0x2e2100)"
   },
   {
    "va": "0x2e2100",
    "file_off": "0x2d2100",
    "len": 9,
    "stock": "0f0000000300000000",
-   "about": "Normal_AVC_Intra_4K vq=15 prefix before rateClass byte"
+   "about": "Normal_AVC_Intra_4K table (0x2e2100..0x2e2109)"
   },
   {
-   "va": "0x2e2118",
-   "file_off": "0x2d2118",
-   "len": 9,
-   "stock": "100000000200000000",
-   "about": "Normal_AVC_Intra_4K vq=16 prefix before rateClass byte"
+   "va": "0x2e210a",
+   "file_off": "0x2d210a",
+   "len": 16,
+   "stock": "00000f00000003000000010500001000",
+   "about": "Normal_AVC_Intra_4K table (0x2e210a..0x2e211a)"
   },
   {
-   "va": "0x2e2130",
-   "file_off": "0x2d2130",
-   "len": 9,
-   "stock": "140000000200000000",
-   "about": "Normal_AVC_Intra_4K vq=20 prefix before rateClass byte"
+   "va": "0x2e211a",
+   "file_off": "0x2d211a",
+   "len": 7,
+   "stock": "00000200000000",
+   "about": "Normal_AVC_Intra_4K table (0x2e211a..0x2e2121)"
+  },
+  {
+   "va": "0x2e2122",
+   "file_off": "0x2d2122",
+   "len": 16,
+   "stock": "00001000000002000000010500001400",
+   "about": "Normal_AVC_Intra_4K table (0x2e2122..0x2e2132)"
+  },
+  {
+   "va": "0x2e2132",
+   "file_off": "0x2d2132",
+   "len": 7,
+   "stock": "00000200000000",
+   "about": "Normal_AVC_Intra_4K table (0x2e2132..0x2e2139)"
+  },
+  {
+   "va": "0x2e213a",
+   "file_off": "0x2d213a",
+   "len": 14,
+   "stock": "0000140000000200000001050000",
+   "about": "Normal_AVC_Intra_4K table (0x2e213a..0x2e2148)"
   },
   {
    "va": "0x2e23b8",
    "file_off": "0x2d23b8",
    "len": 9,
    "stock": "330000000000000000",
-   "about": "Normal_AVC_Intra_FHD vq=51 prefix before rateClass byte"
+   "about": "Normal_AVC_Intra_FHD table (0x2e23b8..0x2e23c1)"
   },
   {
-   "va": "0x2e23d0",
-   "file_off": "0x2d23d0",
-   "len": 9,
-   "stock": "320000000000000000",
-   "about": "Normal_AVC_Intra_FHD vq=50 prefix before rateClass byte"
+   "va": "0x2e23c2",
+   "file_off": "0x2d23c2",
+   "len": 16,
+   "stock": "00003300000000000000010500003200",
+   "about": "Normal_AVC_Intra_FHD table (0x2e23c2..0x2e23d2)"
   },
   {
-   "va": "0x2e23e8",
-   "file_off": "0x2d23e8",
-   "len": 9,
-   "stock": "2f0000000300000000",
-   "about": "Normal_AVC_Intra_FHD vq=47 prefix before rateClass byte"
+   "va": "0x2e23d2",
+   "file_off": "0x2d23d2",
+   "len": 7,
+   "stock": "00000000000000",
+   "about": "Normal_AVC_Intra_FHD table (0x2e23d2..0x2e23d9)"
   },
   {
-   "va": "0x2e2400",
-   "file_off": "0x2d2400",
-   "len": 9,
-   "stock": "310000000200000000",
-   "about": "Normal_AVC_Intra_FHD vq=49 prefix before rateClass byte"
+   "va": "0x2e23da",
+   "file_off": "0x2d23da",
+   "len": 16,
+   "stock": "00003200000000000000010500002f00",
+   "about": "Normal_AVC_Intra_FHD table (0x2e23da..0x2e23ea)"
   },
   {
-   "va": "0x2e2418",
-   "file_off": "0x2d2418",
-   "len": 9,
-   "stock": "300000000200000000",
-   "about": "Normal_AVC_Intra_FHD vq=48 prefix before rateClass byte"
+   "va": "0x2e23ea",
+   "file_off": "0x2d23ea",
+   "len": 7,
+   "stock": "00000300000000",
+   "about": "Normal_AVC_Intra_FHD table (0x2e23ea..0x2e23f1)"
+  },
+  {
+   "va": "0x2e23f2",
+   "file_off": "0x2d23f2",
+   "len": 16,
+   "stock": "00002f00000003000000010500003100",
+   "about": "Normal_AVC_Intra_FHD table (0x2e23f2..0x2e2402)"
+  },
+  {
+   "va": "0x2e2402",
+   "file_off": "0x2d2402",
+   "len": 7,
+   "stock": "00000200000000",
+   "about": "Normal_AVC_Intra_FHD table (0x2e2402..0x2e2409)"
+  },
+  {
+   "va": "0x2e240a",
+   "file_off": "0x2d240a",
+   "len": 16,
+   "stock": "00003100000002000000010500003000",
+   "about": "Normal_AVC_Intra_FHD table (0x2e240a..0x2e241a)"
+  },
+  {
+   "va": "0x2e241a",
+   "file_off": "0x2d241a",
+   "len": 7,
+   "stock": "00000200000000",
+   "about": "Normal_AVC_Intra_FHD table (0x2e241a..0x2e2421)"
+  },
+  {
+   "va": "0x2e2422",
+   "file_off": "0x2d2422",
+   "len": 14,
+   "stock": "0000300000000200000001050000",
+   "about": "Normal_AVC_Intra_FHD table (0x2e2422..0x2e2430)"
   }
  ],
  "function_guard": {

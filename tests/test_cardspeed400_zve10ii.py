@@ -178,7 +178,7 @@ def _run_pb_elf(so_path, mem_img, data_delta=0x10000, fail_write_on=None, fail_m
     for fn in inits:
         mu.reg_write(UC_ARM64_REG_SP, STACK + 0xF0000)
         mu.reg_write(UC_ARM64_REG_X30, STOP)
-        mu.emu_start(fn, STOP, count=200000)
+        mu.emu_start(fn, STOP, count=2000000)
     return res_buf.decode("utf8", "replace"), writes
 
 
@@ -216,8 +216,38 @@ class CardSpeed400Zve10iiTests(unittest.TestCase):
         hdr = HEADER.read_text(encoding="utf8")
         self.assertIn(d["design"], hdr)
         self.assertIn(d["artifact_sha256"]["libmpr.so"][:16], hdr)
+        self.assertIn("#define PB_N_S0 43", hdr)
+        self.assertIn("#define PB_N_DS 27", hdr)
+        self.assertIn("#define PB_MAX 64", hdr)
         self.assertEqual(len(d["sites"]), 2)
         self.assertEqual(len(d["data_sites"]), 8)
+        # Verify full contiguous 636 B coverage of compare helper + RateCheck::GetMediaTransferRateInh
+        # (0xedfb4..0xee230, incl. MARK1 0xee114 and MARK2 0xee1b4) and full 240 B table coverage.
+        s0_spans = sorted(
+            [(int(g["va"], 16), g["len"]) for g in d["guards"] if int(g["va"], 16) >= 0xEDFB4]
+            + [(int(s["va"], 16), s["len"]) for s in d["sites"]]
+        )
+        cur = 0xEDFB4
+        for va, ln in s0_spans:
+            self.assertEqual(va, cur)
+            cur += ln
+        self.assertEqual(cur, 0xEE230)
+        self.assertEqual(cur - 0xEDFB4, 636)
+        for mark_va in (0xEE114, 0xEE1B4):
+            self.assertTrue(any(int(g["va"], 16) <= mark_va and mark_va + 4 <= int(g["va"], 16) + g["len"] for g in d["guards"]))
+        total_tbl = 0
+        for r_va, r_len in ((0x2E20D0, 120), (0x2E23B8, 120)):
+            spans = sorted(
+                [(int(g["va"], 16), g["len"]) for g in d["data_guards"] if r_va <= int(g["va"], 16) < r_va + r_len]
+                + [(int(s["va"], 16), s["len"]) for s in d["data_sites"] if r_va <= int(s["va"], 16) < r_va + r_len]
+            )
+            cur = r_va
+            for va, ln in spans:
+                self.assertEqual(va, cur)
+                cur += ln
+            self.assertEqual(cur, r_va + r_len)
+            total_tbl += cur - r_va
+        self.assertEqual(total_tbl, 240)
 
     def test_apply_plans_launchers_and_verdict(self):
         self.assertEqual(zve10m2_apply.STEPS["cardspeed400-check"], ("c36",))
@@ -281,12 +311,25 @@ class CardSpeed400Zve10iiTests(unittest.TestCase):
         self.assertEqual(w38_again, [])
         self.assertIn("NOTHING TO DO", out38_again)
 
-        # 4. Guard refusal & missing maps / mem open failure
-        bad_mem = bytearray(stock)
-        bad_mem[int(d["guards"][1]["file_off"], 16)] ^= 0x01
-        out_g, wg = _run_pb_elf(libs[37], bad_mem)
-        self.assertEqual(wg, [])
-        self.assertIn("nothing is written", out_g)
+        # 4. Guard refusal: MARK1 (0xee114), MARK2 (0xee1b4), class-4 threshold, dual=1 rows, & I/O errors
+        for desc, foff, patch in (
+            ("MARK1_0xee114_patched", 0xEE114, b"\x1f\x20\x03\xd5"),  # NOP at MARK1
+            ("MARK2_0xee1b4_patched", 0xEE1B4, b"\x1f\x20\x03\xd5"),  # NOP at MARK2
+            ("class4_0xee1c8_altered", 0xEE1C8, b"\x00\x0f\x80\x52"),
+            ("4K_dual1_row1_rcls_altered", 0x2D20E5, b"\x03"),        # vq=17 dual=1 rateClass 5 -> 3
+            ("4K_dual1_row5_rcls_altered", 0x2D2115, b"\x03"),        # vq=15 dual=1 rateClass 5 -> 3
+            ("FHD_dual1_row1_rcls_altered", 0x2D23CD, b"\x03"),       # vq=51 dual=1 rateClass 5 -> 3
+            ("FHD_dual1_row9_rcls_altered", 0x2D242D, b"\x03"),       # vq=48 dual=1 rateClass 5 -> 3
+            ("compare_helper_altered", int(d["guards"][1]["file_off"], 16), bytes([stock[int(d["guards"][1]["file_off"], 16)] ^ 0x01])),
+        ):
+            bad_mem = bytearray(stock)
+            bad_mem[foff:foff + len(patch)] = patch
+            out_c, wc = _run_pb_elf(libs[36], bad_mem)
+            self.assertEqual(wc, [], desc)
+            self.assertIn("NOT READY", out_c, desc)
+            out_g, wg = _run_pb_elf(libs[37], bad_mem)
+            self.assertEqual(wg, [], desc)
+            self.assertIn("nothing is written", out_g, desc)
         for kw in ("fail_mem_open", "bad_maps"):
             out_e, we = _run_pb_elf(libs[37], bytearray(stock), **{kw: True})
             self.assertEqual(we, [])
