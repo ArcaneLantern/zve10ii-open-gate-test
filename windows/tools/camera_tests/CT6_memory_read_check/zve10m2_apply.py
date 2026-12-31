@@ -120,7 +120,9 @@ FIRMWARE = zve10m2_run.FIRMWARE
 STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "L14"), "screen": ("S16",), "screen-putback": ("S17",),
          "test1": ("L13", "L5"), "test2": ("L13", "L5", "L16"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
-         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14", "UC16")}
+         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14", "UC16"),
+         # 5.7K 10-bit in-camera playback (ported from @yanispap's fx2#37; hardware-verified on ZV-E10 II 1.02 NTSC in issue #14)
+         "playback57": ("K19", "PL19", "PL29"), "playback57-putback": ("PL30", "PL20")}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.6"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
@@ -532,7 +534,7 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen",) + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen", "playback57") + TESTS               # the forms that write: their session starts with the read-only check
 
 
 def plan(a):
@@ -683,6 +685,14 @@ def main():
     elif "P17" in steps:
         say("It can follow the matching apply of this kit, or run on a camera where nothing is applied: then only the flag is cleared, and the other steps say")
         say("  NOTHING TO DO. Do not apply open gate just for this: while the flag is set, the camera freezes if the picture fails.")
+    elif a.what in ("playback57", "playback57-putback"):
+        say("5.7K 10-bit in-camera playback (play57_zve10m2_v1 / play57end_zve10m2_v1, PL19/PL20 + PL29/PL30); hardware-verified on ZV-E10 II 1.02 NTSC (issue #14).")
+        say("  Ported from @yanispap's ArcaneLantern/fx2-open-gate-test#37.")
+        if a.what == "playback57":
+            say("  STILL ONLY: applies K19 (ogfile57r300m1_zve10m2_v4) + PL19 + PL29. Do NOT record while applied; battery pull 10 s when finished.")
+            say("  Keep OFF the card: 8-bit 5.7K clips, clips made with --no-meta, and 5760x4224 clips.")
+        else:
+            say("  Puts back PL30 then PL20. Cold boot (battery out 10 s) to restore K19 to stock.")
     elif not applying:
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:
@@ -755,6 +765,10 @@ def main():
     if a.what == "apply57":
         say("The files are 5760x3840. They are not set up to play in the camera (on giovaaaaar's ZV-E10 II playing one froze it, issue 14): check them on a")
         say("  computer. Do not open playback while this is applied.")
+    elif a.what == "playback57":
+        say("5.7K playback applied (RAM only, STILL ONLY). Do NOT record; cold boot (battery out 10 s) when finished.")
+    elif a.what == "playback57-putback":
+        say("PL30 and PL20 put back. Cold boot (battery out 10 s) to restore K19 to stock.")
     if "U37" in steps:
         say("The De-Squeeze Display menu (U37): MENU, the page of Brightness Setup, De-Squeeze Display: 3:2, 2:1, 2.25:1, 2.39:1, 2.55:1, 1.33V,")
         say("  1.5V, 1.6V, 1.7V, for movie and stills (greyed in playback). It works on giovaaaaar's ZV-E10 II (issue 14). If the item does not appear on")
